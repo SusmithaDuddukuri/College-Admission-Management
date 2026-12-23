@@ -1,0 +1,93 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments :: head('Admin Dashboard')}"></head>
+<body>
+<nav th:replace="~{fragments :: navbar}"></nav>
+<div class="container">
+    <div th:replace="~{fragments :: alerts}"></div>
+    <h1 style="color:var(--primary);margin-bottom:1rem;">Admin Dashboard</h1>
+
+    <div class="stats-grid">
+        <div class="stat-card">
+            <div class="value" th:text="${totalApplications}">0</div>
+            <div class="label">Total Applications</div>
+        </div>
+        <div class="stat-card success">
+            <div class="value" th:text="${accepted}">0</div>
+            <div class="label">Accepted</div>
+        </div>
+        <div class="stat-card warning">
+            <div class="value" th:text="${pending}">0</div>
+            <div class="label">Pending Review</div>
+        </div>
+        <div class="stat-card info">
+            <div class="value" th:text="${verified}">0</div>
+            <div class="label">Verified</div>
+        </div>
+        <div class="stat-card danger">
+            <div class="value" th:text="${rejected}">0</div>
+            <div class="label">Rejected</div>
+        </div>
+        <div class="stat-card">
+            <div class="value" th:text="'₹' + ${totalFees}">0</div>
+            <div class="label">Fees Collected</div>
+        </div>
+        <div class="stat-card">
+            <div class="value" th:text="${courseCount}">0</div>
+            <div class="label">Courses</div>
+        </div>
+        <div class="stat-card warning">
+            <div class="value" th:text="${unverifiedDocs}">0</div>
+            <div class="label">Docs to Verify</div>
+        </div>
+    </div>
+
+    <div class="flex mb-2">
+        <a th:href="@{/admin/applications}" class="btn btn-primary">All Applications</a>
+        <a th:href="@{/merit-list}" class="btn btn-success">Generate Merit List</a>
+        <a th:href="@{/documents/verify}" class="btn btn-warning">Verify Documents</a>
+        <a th:href="@{/admin/users}" class="btn btn-outline">Users</a>
+        <a th:href="@{/admin/reports}" class="btn btn-outline">Reports</a>
+        <a th:href="@{/payments}" class="btn btn-outline">Payments</a>
+    </div>
+
+    <div class="card">
+        <div class="card-header">
+            <h2>Recent Applications</h2>
+        </div>
+        <div class="table-wrap">
+            <table>
+                <thead>
+                <tr>
+                    <th>ID</th>
+                    <th>Applicant</th>
+                    <th>Course</th>
+                    <th>Applied</th>
+                    <th>Status</th>
+                    <th>Score</th>
+                    <th>Actions</th>
+                </tr>
+                </thead>
+                <tbody>
+                <tr th:each="a : ${recentApplications}">
+                    <td th:text="${a.id}">1</td>
+                    <td th:text="${a.fullName}">Name</td>
+                    <td th:text="${a.course.name}">Course</td>
+                    <td th:text="${#temporals.format(a.appliedAt, 'dd MMM yyyy')}">Date</td>
+                    <td>
+                        <span class="badge" th:classappend="'badge-' + ${#strings.toLowerCase(a.status.name())}"
+                              th:text="${a.status}">PENDING</span>
+                    </td>
+                    <td th:text="${a.score != null ? a.score + '%' : '—'}">—</td>
+                    <td class="actions">
+                        <a th:href="@{/applications/{id}(id=${a.id})}" class="btn btn-sm btn-primary">View</a>
+                    </td>
+                </tr>
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+<footer th:replace="~{fragments :: footer}"></footer>
+</body>
+</html>

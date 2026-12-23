@@ -1,0 +1,39 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments :: head('Courses')}"></head>
+<body>
+<nav th:replace="~{fragments :: navbar}"></nav>
+<div class="container">
+    <div class="card">
+        <h2>Courses &amp; Programs</h2>
+        <div class="table-wrap">
+            <table>
+                <thead>
+                <tr>
+                    <th>Code</th>
+                    <th>Name</th>
+                    <th>Duration</th>
+                    <th>Seats</th>
+                    <th>Fee</th>
+                    <th>Eligibility</th>
+                    <th></th>
+                </tr>
+                </thead>
+                <tbody>
+                <tr th:each="c : ${courses}">
+                    <td th:text="${c.code}"></td>
+                    <td th:text="${c.name}"></td>
+                    <td th:text="${c.duration}"></td>
+                    <td th:text="${c.availableSeats + ' / ' + c.totalSeats}"></td>
+                    <td th:text="'₹' + ${c.fee}"></td>
+                    <td th:text="${c.eligibility}"></td>
+                    <td><a th:href="@{/courses/{id}(id=${c.id})}" class="btn btn-sm btn-primary">Details</a></td>
+                </tr>
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+<footer th:replace="~{fragments :: footer}"></footer>
+</body>
+</html>

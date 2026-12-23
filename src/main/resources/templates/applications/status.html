@@ -1,0 +1,21 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments :: head('Application Status')}"></head>
+<body>
+<nav th:replace="~{fragments :: navbar}"></nav>
+<div class="container">
+    <div class="card text-center">
+        <h2>Application Status</h2>
+        <p>Application #<span th:text="${application.id}"></span></p>
+        <p style="font-size:1.5rem;margin:1rem 0;">
+            <span class="badge" th:classappend="'badge-' + ${#strings.toLowerCase(application.status.name())}"
+                  th:text="${application.status}" style="font-size:1rem;padding:0.5rem 1.2rem;">PENDING</span>
+        </p>
+        <p th:text="${application.course.name}"></p>
+        <p class="text-muted">Score: <span th:text="${application.score}"></span></p>
+        <a th:href="@{/applications/{id}(id=${application.id})}" class="btn btn-primary mt-2">View Details</a>
+    </div>
+</div>
+<footer th:replace="~{fragments :: footer}"></footer>
+</body>
+</html>

@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments :: head('My Dashboard')}"></head>
+<body>
+<nav th:replace="~{fragments :: navbar}"></nav>
+<div class="container">
+    <div th:replace="~{fragments :: alerts}"></div>
+    <h1 style="color:var(--primary);">Welcome, <span th:text="${user.name}">Applicant</span></h1>
+    <p class="text-muted mb-2">Manage your applications and track admission status.</p>
+
+    <div class="flex mb-2">
+        <a th:href="@{/applications/new}" class="btn btn-primary">New Application</a>
+        <a th:href="@{/courses}" class="btn btn-outline">Browse Courses</a>
+        <a th:href="@{/scholarships}" class="btn btn-outline">Scholarships</a>
+    </div>
+
+    <div class="card">
+        <h2>My Applications</h2>
+        <div class="table-wrap">
+            <table>
+                <thead>
+                <tr>
+                    <th>ID</th>
+                    <th>Course</th>
+                    <th>Applied</th>
+                    <th>Status</th>
+                    <th>Score</th>
+                    <th>Actions</th>
+                </tr>
+                </thead>
+                <tbody>
+                <tr th:each="a : ${applications}">
+                    <td th:text="${a.id}">1</td>
+                    <td th:text="${a.course.name}">Course</td>
+                    <td th:text="${#temporals.format(a.appliedAt, 'dd MMM yyyy')}">Date</td>
+                    <td>
+                        <span class="badge" th:classappend="'badge-' + ${#strings.toLowerCase(a.status.name())}"
+                              th:text="${a.status}">PENDING</span>
+                    </td>
+                    <td th:text="${a.score != null ? a.score : '—'}">—</td>
+                    <td class="actions">
+                        <a th:href="@{/applications/{id}(id=${a.id})}" class="btn btn-sm btn-primary">View</a>
+                        <a th:href="@{/documents/upload/{id}(id=${a.id})}" class="btn btn-sm btn-outline">Documents</a>
+                        <a th:if="${a.status.name() == 'ACCEPTED' or a.status.name() == 'VERIFIED'}"
+                           th:href="@{/payments/pay/{id}(id=${a.id})}" class="btn btn-sm btn-success">Pay Fee</a>
+                    </td>
+                </tr>
+                <tr th:if="${#lists.isEmpty(applications)}">
+                    <td colspan="6" class="text-center text-muted">No applications yet. <a th:href="@{/applications/new}">Apply now</a></td>
+                </tr>
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+<footer th:replace="~{fragments :: footer}"></footer>
+</body>
+</html>

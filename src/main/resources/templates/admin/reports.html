@@ -1,0 +1,48 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments :: head('Reports')}"></head>
+<body>
+<nav th:replace="~{fragments :: navbar}"></nav>
+<div class="container">
+    <h1 style="color:var(--primary);">Reports &amp; Analytics</h1>
+    <div class="stats-grid">
+        <div class="stat-card">
+            <div class="value" th:text="${totalApplications}">0</div>
+            <div class="label">Total Applications</div>
+        </div>
+        <div class="stat-card success">
+            <div class="value" th:text="${accepted}">0</div>
+            <div class="label">Accepted</div>
+        </div>
+        <div class="stat-card warning">
+            <div class="value" th:text="${pending}">0</div>
+            <div class="label">Pending</div>
+        </div>
+        <div class="stat-card">
+            <div class="value" th:text="'₹' + ${totalFees}">0</div>
+            <div class="label">Fees Collected</div>
+        </div>
+    </div>
+    <div class="card">
+        <h2>Courses Overview</h2>
+        <div class="table-wrap">
+            <table>
+                <thead>
+                <tr><th>Code</th><th>Name</th><th>Total Seats</th><th>Available</th><th>Fee</th></tr>
+                </thead>
+                <tbody>
+                <tr th:each="c : ${courses}">
+                    <td th:text="${c.code}"></td>
+                    <td th:text="${c.name}"></td>
+                    <td th:text="${c.totalSeats}"></td>
+                    <td th:text="${c.availableSeats}"></td>
+                    <td th:text="'₹' + ${c.fee}"></td>
+                </tr>
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+<footer th:replace="~{fragments :: footer}"></footer>
+</body>
+</html>

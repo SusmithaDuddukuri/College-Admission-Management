@@ -1,0 +1,47 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments :: head('Payments')}"></head>
+<body>
+<nav th:replace="~{fragments :: navbar}"></nav>
+<div class="container">
+    <div class="card">
+        <h2>All Payments</h2>
+        <div class="table-wrap">
+            <table>
+                <thead>
+                <tr>
+                    <th>ID</th>
+                    <th>Applicant</th>
+                    <th>Course</th>
+                    <th>Amount</th>
+                    <th>Method</th>
+                    <th>Txn ID</th>
+                    <th>Status</th>
+                    <th>Date</th>
+                </tr>
+                </thead>
+                <tbody>
+                <tr th:each="p : ${payments}">
+                    <td th:text="${p.id}"></td>
+                    <td th:text="${p.application.fullName}"></td>
+                    <td th:text="${p.application.course.name}"></td>
+                    <td th:text="'₹' + ${p.amount}"></td>
+                    <td th:text="${p.paymentMethod}"></td>
+                    <td th:text="${p.transactionId}"></td>
+                    <td>
+                        <span class="badge" th:classappend="'badge-' + ${#strings.toLowerCase(p.status.name())}"
+                              th:text="${p.status}"></span>
+                    </td>
+                    <td th:text="${p.paidAt != null ? #temporals.format(p.paidAt, 'dd MMM yyyy') : '—'}"></td>
+                </tr>
+                <tr th:if="${#lists.isEmpty(payments)}">
+                    <td colspan="8" class="text-center text-muted">No payments yet.</td>
+                </tr>
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+<footer th:replace="~{fragments :: footer}"></footer>
+</body>
+</html>

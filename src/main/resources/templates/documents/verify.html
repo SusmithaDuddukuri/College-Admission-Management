@@ -1,0 +1,54 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments :: head('Verify Documents')}"></head>
+<body>
+<nav th:replace="~{fragments :: navbar}"></nav>
+<div class="container">
+    <div th:replace="~{fragments :: alerts}"></div>
+    <div class="card">
+        <h2>Documents Pending Verification</h2>
+        <div class="table-wrap">
+            <table>
+                <thead>
+                <tr>
+                    <th>ID</th>
+                    <th>Application</th>
+                    <th>Type</th>
+                    <th>File</th>
+                    <th>Uploaded</th>
+                    <th>Actions</th>
+                </tr>
+                </thead>
+                <tbody>
+                <tr th:each="d : ${documents}">
+                    <td th:text="${d.id}"></td>
+                    <td>
+                        <a th:href="@{/applications/{id}(id=${d.application.id})}"
+                           th:text="'#' + ${d.application.id} + ' ' + ${d.application.fullName}"></a>
+                    </td>
+                    <td th:text="${d.documentType}"></td>
+                    <td th:text="${d.fileName}"></td>
+                    <td th:text="${#temporals.format(d.uploadedAt, 'dd MMM yyyy')}"></td>
+                    <td class="actions">
+                        <form th:action="@{/documents/verify/{id}(id=${d.id})}" method="post" style="display:inline;">
+                            <input type="hidden" name="approved" value="true"/>
+                            <button class="btn btn-sm btn-success">Verify</button>
+                        </form>
+                        <form th:action="@{/documents/verify/{id}(id=${d.id})}" method="post" style="display:inline;">
+                            <input type="hidden" name="approved" value="false"/>
+                            <input type="hidden" name="remarks" value="Document rejected"/>
+                            <button class="btn btn-sm btn-danger">Reject</button>
+                        </form>
+                    </td>
+                </tr>
+                <tr th:if="${#lists.isEmpty(documents)}">
+                    <td colspan="6" class="text-center text-muted">No pending documents.</td>
+                </tr>
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+<footer th:replace="~{fragments :: footer}"></footer>
+</body>
+</html>

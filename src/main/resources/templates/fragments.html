@@ -1,0 +1,43 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<head th:fragment="head(title)">
+    <meta charset="UTF-8"/>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+    <title th:text="${title} + ' | College Admission'">College Admission</title>
+    <link rel="stylesheet" th:href="@{/css/style.css}"/>
+</head>
+<body>
+<nav th:fragment="navbar" class="navbar">
+    <a th:href="@{/}" class="brand">🏛️ College Admission</a>
+    <div class="nav-links">
+        <a th:href="@{/}">Home</a>
+        <a th:href="@{/courses}">Courses</a>
+        <a th:href="@{/scholarships}">Scholarships</a>
+        <th:block sec:authorize="isAuthenticated()">
+            <a th:href="@{/dashboard}">Dashboard</a>
+            <a th:href="@{/applications/new}" sec:authorize="hasRole('APPLICANT')">Apply</a>
+            <a th:href="@{/applications/my}" sec:authorize="hasRole('APPLICANT')">My Applications</a>
+            <a th:href="@{/admin/dashboard}" sec:authorize="hasRole('ADMIN')">Admin</a>
+            <a th:href="@{/merit-list}" sec:authorize="hasRole('ADMIN')">Merit List</a>
+            <a th:href="@{/documents/verify}" sec:authorize="hasRole('ADMIN')">Verify Docs</a>
+            <form th:action="@{/logout}" method="post" style="display:inline;">
+                <button type="submit" class="btn btn-sm btn-outline" style="color:#fff;border-color:rgba(255,255,255,.5);">Logout</button>
+            </form>
+        </th:block>
+        <th:block sec:authorize="!isAuthenticated()">
+            <a th:href="@{/login}">Login</a>
+            <a th:href="@{/register}" class="btn btn-sm btn-primary">Register</a>
+        </th:block>
+    </div>
+</nav>
+
+<div th:fragment="alerts">
+    <div th:if="${message}" class="alert alert-success" th:text="${message}"></div>
+    <div th:if="${error}" class="alert alert-error" th:text="${error}"></div>
+</div>
+
+<footer th:fragment="footer" class="footer">
+    <p>College Admission Management · Task JV-ED-005 · Data Alcott Systems · Free Java Full Stack Internship</p>
+</footer>
+</body>
+</html>

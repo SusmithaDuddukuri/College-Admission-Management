@@ -1,0 +1,47 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments :: head('Upload Documents')}"></head>
+<body>
+<nav th:replace="~{fragments :: navbar}"></nav>
+<div class="container">
+    <div th:replace="~{fragments :: alerts}"></div>
+    <div class="card" style="max-width:640px;margin:0 auto;">
+        <h2>Upload Documents</h2>
+        <p class="text-muted">Application #<span th:text="${application.id}"></span> —
+            <span th:text="${application.fullName}"></span></p>
+        <form th:action="@{/documents/upload/{id}(id=${application.id})}" method="post" enctype="multipart/form-data">
+            <div class="form-group">
+                <label>Document Type *</label>
+                <select name="documentType" required>
+                    <option value="Marksheet">Marksheet / Transcript</option>
+                    <option value="ID Proof">ID Proof</option>
+                    <option value="Photo">Passport Photo</option>
+                    <option value="Scorecard">Entrance Exam Scorecard</option>
+                    <option value="Recommendation">Recommendation Letter</option>
+                    <option value="Other">Other</option>
+                </select>
+            </div>
+            <div class="form-group">
+                <label>File * (Max 10MB)</label>
+                <input type="file" name="file" required accept=".pdf,.jpg,.jpeg,.png,.doc,.docx"/>
+            </div>
+            <button type="submit" class="btn btn-primary">Upload</button>
+            <a th:href="@{/applications/{id}(id=${application.id})}" class="btn btn-outline">Back</a>
+        </form>
+    </div>
+    <div class="card" style="max-width:640px;margin:1rem auto;">
+        <h3>Uploaded Documents</h3>
+        <ul>
+            <li th:each="d : ${documents}">
+                <span th:text="${d.documentType}"></span> —
+                <span th:text="${d.fileName}"></span>
+                <span th:if="${d.verified}" class="badge badge-accepted">Verified</span>
+                <span th:unless="${d.verified}" class="badge badge-pending">Pending</span>
+            </li>
+            <li th:if="${#lists.isEmpty(documents)}" class="text-muted">No documents yet.</li>
+        </ul>
+    </div>
+</div>
+<footer th:replace="~{fragments :: footer}"></footer>
+</body>
+</html>

@@ -1,0 +1,51 @@
+package com.admission.controller;
+
+import com.admission.model.Application;
+import com.admission.model.Payment;
+import com.admission.service.ApplicationService;
+import com.admission.service.PaymentService;
+import org.springframework.stereotype.Controller;
+import org.springframework.ui.Model;
+import org.springframework.web.bind.annotation.*;
+import org.springframework.web.servlet.mvc.support.RedirectAttributes;
+
+@Controller
+@RequestMapping("/payments")
+public class PaymentController {
+
+    private final PaymentService paymentService;
+    private final ApplicationService applicationService;
+
+    public PaymentController(PaymentService paymentService, ApplicationService applicationService) {
+        this.paymentService = paymentService;
+        this.applicationService = applicationService;
+    }
+
+    @GetMapping("/pay/{applicationId}")
+    public String payForm(@PathVariable Long applicationId, Model model) {
+        Application app = applicationService.findById(applicationId)
+                .orElseThrow(() -> new IllegalArgumentException("Application not found"));
+        model.addAttribute("application", app);
+        model.addAttribute("payments", paymentService.findByApplicationId(applicationId));
+        return "payments/pay";
+    }
+
+    @PostMapping("/pay/{applicationId}")
+    public String process(@PathVariable Long applicationId,
+                          @RequestParam(defaultValue = "ONLINE") String paymentMethod,
+                          RedirectAttributes ra) {
+        try {
+            Payment payment = paymentService.processPayment(applicationId, paymentMethod);
+            ra.addFlashAttribute("message", "Payment successful! Transaction: " + payment.getTransactionId());
+        } catch (Exception e) {
+            ra.addFlashAttribute("error", e.getMessage());
+        }
+        return "redirect:/payments/pay/" + applicationId;
+    }
+
+    @GetMapping
+    public String list(Model model) {
+        model.addAttribute("payments", paymentService.findAll());
+        return "payments/list";
+    }
+}

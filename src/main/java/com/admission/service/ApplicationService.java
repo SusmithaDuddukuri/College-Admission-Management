@@ -1,0 +1,80 @@
+package com.admission.service;
+
+import com.admission.model.Application;
+import com.admission.model.Course;
+import com.admission.model.User;
+import com.admission.repository.ApplicationRepository;
+import com.admission.util.ApplicationStatus;
+import com.admission.util.ScoreCalculator;
+import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
+
+import java.util.List;
+import java.util.Optional;
+
+@Service
+public class ApplicationService {
+
+    private final ApplicationRepository applicationRepository;
+    private final ScoreCalculator scoreCalculator;
+
+    public ApplicationService(ApplicationRepository applicationRepository, ScoreCalculator scoreCalculator) {
+        this.applicationRepository = applicationRepository;
+        this.scoreCalculator = scoreCalculator;
+    }
+
+    public List<Application> findAll() {
+        return applicationRepository.findAll();
+    }
+
+    public Optional<Application> findById(Long id) {
+        return applicationRepository.findById(id);
+    }
+
+    public List<Application> findByUser(User user) {
+        return applicationRepository.findByUser(user);
+    }
+
+    public List<Application> findByUserId(Long userId) {
+        return applicationRepository.findByUserId(userId);
+    }
+
+    public List<Application> findByStatus(ApplicationStatus status) {
+        return applicationRepository.findByStatus(status);
+    }
+
+    public long count() {
+        return applicationRepository.count();
+    }
+
+    public long countByStatus(ApplicationStatus status) {
+        return applicationRepository.countByStatus(status);
+    }
+
+    @Transactional
+    public Application submit(Application application) {
+        application.setScore(scoreCalculator.calculate(application));
+        application.setStatus(ApplicationStatus.PENDING);
+        return applicationRepository.save(application);
+    }
+
+    @Transactional
+    public Application updateStatus(Long id, ApplicationStatus status) {
+        Application app = applicationRepository.findById(id)
+                .orElseThrow(() -> new IllegalArgumentException("Application not found"));
+        app.setStatus(status);
+        return applicationRepository.save(app);
+    }
+
+    @Transactional
+    public Application save(Application application) {
+        if (application.getScore() == null) {
+            application.setScore(scoreCalculator.calculate(application));
+        }
+        return applicationRepository.save(application);
+    }
+
+    public List<Application> findEligibleForMerit(Long courseId) {
+        return applicationRepository.findEligibleForMeritByCourse(courseId);
+    }
+}

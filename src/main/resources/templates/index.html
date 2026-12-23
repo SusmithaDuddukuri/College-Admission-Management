@@ -1,0 +1,69 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments :: head('Home')}"></head>
+<body>
+<nav th:replace="~{fragments :: navbar}"></nav>
+<div class="container">
+    <div class="hero">
+        <h1>College Admission Management</h1>
+        <p>Apply online · Upload documents · Track status · Merit list · Fee payment</p>
+        <div class="flex" style="justify-content:center;">
+            <a th:href="@{/register}" class="btn btn-primary">Register &amp; Apply</a>
+            <a th:href="@{/courses}" class="btn btn-outline" style="border-color:#fff;color:#fff;">View Courses</a>
+            <a th:href="@{/login}" class="btn btn-outline" style="border-color:#fff;color:#fff;">Login</a>
+        </div>
+    </div>
+
+    <div class="card">
+        <h2>Available Programs</h2>
+        <div class="table-wrap">
+            <table>
+                <thead>
+                <tr>
+                    <th>Code</th>
+                    <th>Course</th>
+                    <th>Duration</th>
+                    <th>Seats</th>
+                    <th>Fee</th>
+                    <th>Eligibility</th>
+                </tr>
+                </thead>
+                <tbody>
+                <tr th:each="c : ${courses}">
+                    <td th:text="${c.code}">BTCS</td>
+                    <td><a th:href="@{/courses/{id}(id=${c.id})}" th:text="${c.name}">B.Tech CS</a></td>
+                    <td th:text="${c.duration}">4 Years</td>
+                    <td th:text="${c.availableSeats + '/' + c.totalSeats}">50</td>
+                    <td th:text="'₹' + ${c.fee}">125000</td>
+                    <td th:text="${c.eligibility}">10+2</td>
+                </tr>
+                <tr th:if="${#lists.isEmpty(courses)}">
+                    <td colspan="6" class="text-center text-muted">No courses available yet.</td>
+                </tr>
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+    <div class="stats-grid">
+        <div class="stat-card">
+            <div class="value">📝</div>
+            <div class="label">Online Application</div>
+        </div>
+        <div class="stat-card success">
+            <div class="value">✅</div>
+            <div class="label">Document Verification</div>
+        </div>
+        <div class="stat-card warning">
+            <div class="value">🏆</div>
+            <div class="label">Merit List</div>
+        </div>
+        <div class="stat-card info">
+            <div class="value">💰</div>
+            <div class="label">Fee Payment</div>
+        </div>
+    </div>
+</div>
+<footer th:replace="~{fragments :: footer}"></footer>
+</body>
+</html>
