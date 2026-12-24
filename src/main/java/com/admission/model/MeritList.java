@@ -19,6 +19,7 @@ public class MeritList {
     @JoinColumn(name = "course_id", nullable = false)
     private Course course;
 
+    @jakarta.persistence.Column(name = "rank_position")
     private Integer rank;
 
     private Double score;
