@@ -15,6 +15,7 @@ import org.springframework.web.bind.annotation.*;
 import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 
 import java.time.LocalDate;
+import java.util.Arrays;
 
 @Controller
 @RequestMapping("/applications")
@@ -55,29 +56,34 @@ public class ApplicationController {
                          @RequestParam(required = false, defaultValue = "0") Double extraCurricular,
                          Authentication auth,
                          RedirectAttributes ra) {
-        User user = userService.findByEmail(auth.getName())
-                .orElseThrow(() -> new IllegalStateException("User not found"));
-        Course course = courseService.findById(courseId)
-                .orElseThrow(() -> new IllegalArgumentException("Course not found"));
+        try {
+            User user = userService.findByEmail(auth.getName())
+                    .orElseThrow(() -> new IllegalStateException("User not found"));
+            Course course = courseService.findById(courseId)
+                    .orElseThrow(() -> new IllegalArgumentException("Course not found"));
 
-        Application app = new Application();
-        app.setUser(user);
-        app.setCourse(course);
-        app.setFullName(fullName);
-        app.setEmail(email);
-        app.setPhone(phone);
-        if (dob != null && !dob.isBlank()) {
-            app.setDob(LocalDate.parse(dob));
+            Application app = new Application();
+            app.setUser(user);
+            app.setCourse(course);
+            app.setFullName(fullName);
+            app.setEmail(email);
+            app.setPhone(phone);
+            if (dob != null && !dob.isBlank()) {
+                app.setDob(LocalDate.parse(dob));
+            }
+            app.setGender(gender);
+            app.setAddress(address);
+            app.setQualification(qualification);
+            app.setPercentage(percentage);
+            app.setExtraCurricular(extraCurricular != null ? extraCurricular : 0.0);
+
+            Application saved = applicationService.submit(app);
+            ra.addFlashAttribute("message", "Application submitted successfully! ID: " + saved.getId());
+            return "redirect:/applications/my";
+        } catch (Exception e) {
+            ra.addFlashAttribute("error", "Could not submit application: " + e.getMessage());
+            return "redirect:/applications/new";
         }
-        app.setGender(gender);
-        app.setAddress(address);
-        app.setQualification(qualification);
-        app.setPercentage(percentage);
-        app.setExtraCurricular(extraCurricular);
-
-        Application saved = applicationService.submit(app);
-        ra.addFlashAttribute("message", "Application submitted successfully! ID: " + saved.getId());
-        return "redirect:/applications/" + saved.getId();
     }
 
     @GetMapping("/my")
@@ -88,11 +94,12 @@ public class ApplicationController {
     }
 
     @GetMapping("/{id}")
-    public String detail(@PathVariable Long id, Model model, Authentication auth) {
+    public String detail(@PathVariable Long id, Model model) {
         Application app = applicationService.findById(id)
-                .orElseThrow(() -> new IllegalArgumentException("Application not found"));
+                .orElseThrow(() -> new IllegalArgumentException("Application not found: " + id));
         model.addAttribute("application", app);
         model.addAttribute("documents", documentService.findByApplicationId(id));
+        model.addAttribute("allStatuses", Arrays.asList(ApplicationStatus.values()));
         return "applications/detail";
     }
 

@@ -5,44 +5,63 @@
 <nav th:replace="~{fragments :: navbar}"></nav>
 <div class="container">
     <div th:replace="~{fragments :: alerts}"></div>
-    <div class="card">
+
+    <div class="card" th:if="${application != null}">
         <div class="card-header">
             <h2>Application #<span th:text="${application.id}">1</span></h2>
-            <span class="badge" th:classappend="'badge-' + ${#strings.toLowerCase(application.status.name())}"
-                  th:text="${application.status}">PENDING</span>
+            <span class="badge"
+                  th:classappend="${application.status != null} ? 'badge-' + ${#strings.toLowerCase(application.status.name())} : 'badge-pending'"
+                  th:text="${application.status != null ? application.status.name() : 'PENDING'}">PENDING</span>
         </div>
+
         <div class="form-row">
             <div>
-                <p><strong>Full Name:</strong> <span th:text="${application.fullName}"></span></p>
-                <p><strong>Email:</strong> <span th:text="${application.email}"></span></p>
-                <p><strong>Phone:</strong> <span th:text="${application.phone}"></span></p>
-                <p><strong>Gender:</strong> <span th:text="${application.gender}"></span></p>
-                <p><strong>DOB:</strong> <span th:text="${application.dob}"></span></p>
+                <p><strong>Full Name:</strong> <span th:text="${application.fullName}">—</span></p>
+                <p><strong>Email:</strong> <span th:text="${application.email}">—</span></p>
+                <p><strong>Phone:</strong> <span th:text="${application.phone}">—</span></p>
+                <p><strong>Gender:</strong> <span th:text="${application.gender} ?: '—'">—</span></p>
+                <p><strong>DOB:</strong> <span th:text="${application.dob} ?: '—'">—</span></p>
             </div>
             <div>
-                <p><strong>Course:</strong> <span th:text="${application.course.name}"></span></p>
-                <p><strong>Qualification:</strong> <span th:text="${application.qualification}"></span></p>
-                <p><strong>Percentage:</strong> <span th:text="${application.percentage}"></span>%</p>
-                <p><strong>Merit Score:</strong> <span th:text="${application.score}"></span></p>
-                <p><strong>Applied:</strong> <span th:text="${#temporals.format(application.appliedAt, 'dd MMM yyyy HH:mm')}"></span></p>
+                <p><strong>Course:</strong>
+                    <span th:text="${application.course != null ? application.course.name : '—'}">—</span>
+                </p>
+                <p><strong>Qualification:</strong> <span th:text="${application.qualification} ?: '—'">—</span></p>
+                <p><strong>Percentage:</strong>
+                    <span th:text="${application.percentage != null ? application.percentage : '—'}">—</span>%
+                </p>
+                <p><strong>Merit Score:</strong>
+                    <span th:text="${application.score != null ? application.score : '—'}">—</span>
+                </p>
+                <p><strong>Applied:</strong>
+                    <span th:if="${application.appliedAt != null}"
+                          th:text="${#temporals.format(application.appliedAt, 'dd MMM yyyy HH:mm')}">—</span>
+                    <span th:if="${application.appliedAt == null}">—</span>
+                </p>
             </div>
         </div>
-        <p th:if="${application.address}"><strong>Address:</strong> <span th:text="${application.address}"></span></p>
+
+        <p th:if="${application.address != null and !#strings.isEmpty(application.address)}">
+            <strong>Address:</strong> <span th:text="${application.address}"></span>
+        </p>
 
         <div class="flex mt-2">
             <a th:href="@{/documents/upload/{id}(id=${application.id})}" class="btn btn-outline">Upload Documents</a>
-            <a th:if="${application.status.name() == 'ACCEPTED' or application.status.name() == 'VERIFIED'}"
+            <a th:if="${application.status != null and (application.status.name() == 'ACCEPTED' or application.status.name() == 'VERIFIED')}"
                th:href="@{/payments/pay/{id}(id=${application.id})}" class="btn btn-success">Pay Fee</a>
+            <a th:href="@{/applications/my}" class="btn btn-outline" sec:authorize="hasRole('APPLICANT')">My Applications</a>
+            <a th:href="@{/admin/applications}" class="btn btn-outline" sec:authorize="hasRole('ADMIN')">All Applications</a>
         </div>
 
-        <!-- Admin status update -->
         <div sec:authorize="hasRole('ADMIN')" class="mt-2" style="border-top:1px solid var(--border);padding-top:1rem;">
             <h3>Admin Actions</h3>
             <form th:action="@{/applications/{id}/status(id=${application.id})}" method="post" class="flex">
                 <select name="status">
-                    <option th:each="s : ${T(com.admission.util.ApplicationStatus).values()}"
-                            th:value="${s}" th:text="${s}"
-                            th:selected="${s == application.status}"></option>
+                    <option th:each="s : ${allStatuses}"
+                            th:value="${s}"
+                            th:text="${s}"
+                            th:selected="${application.status != null and s == application.status}">
+                    </option>
                 </select>
                 <button type="submit" class="btn btn-primary btn-sm">Update Status</button>
             </form>
@@ -54,28 +73,38 @@
         <div class="table-wrap">
             <table>
                 <thead>
-                <tr><th>Type</th><th>File</th><th>Uploaded</th><th>Verified</th><th>Remarks</th><th></th></tr>
+                <tr>
+                    <th>Type</th>
+                    <th>File</th>
+                    <th>Uploaded</th>
+                    <th>Verified</th>
+                    <th>Remarks</th>
+                    <th></th>
+                </tr>
                 </thead>
                 <tbody>
                 <tr th:each="d : ${documents}">
-                    <td th:text="${d.documentType}"></td>
-                    <td th:text="${d.fileName}"></td>
-                    <td th:text="${#temporals.format(d.uploadedAt, 'dd MMM yyyy')}"></td>
-                    <td th:text="${d.verified ? 'Yes' : 'No'}"></td>
-                    <td th:text="${d.remarks}"></td>
+                    <td th:text="${d.documentType}">—</td>
+                    <td th:text="${d.fileName}">—</td>
+                    <td>
+                        <span th:if="${d.uploadedAt != null}"
+                              th:text="${#temporals.format(d.uploadedAt, 'dd MMM yyyy')}">—</span>
+                    </td>
+                    <td th:text="${d.verified ? 'Yes' : 'No'}">No</td>
+                    <td th:text="${d.remarks} ?: ''"></td>
                     <td class="actions" sec:authorize="hasRole('ADMIN')">
                         <form th:action="@{/documents/verify/{id}(id=${d.id})}" method="post" style="display:inline;">
                             <input type="hidden" name="approved" value="true"/>
-                            <button class="btn btn-sm btn-success">Verify</button>
+                            <button type="submit" class="btn btn-sm btn-success">Verify</button>
                         </form>
                         <form th:action="@{/documents/verify/{id}(id=${d.id})}" method="post" style="display:inline;">
                             <input type="hidden" name="approved" value="false"/>
                             <input type="hidden" name="remarks" value="Rejected by admin"/>
-                            <button class="btn btn-sm btn-danger">Reject</button>
+                            <button type="submit" class="btn btn-sm btn-danger">Reject</button>
                         </form>
                     </td>
                 </tr>
-                <tr th:if="${#lists.isEmpty(documents)}">
+                <tr th:if="${documents == null or #lists.isEmpty(documents)}">
                     <td colspan="6" class="text-center text-muted">No documents uploaded yet.</td>
                 </tr>
                 </tbody>

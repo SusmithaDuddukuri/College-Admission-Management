@@ -1,7 +1,6 @@
 package com.admission.service;
 
 import com.admission.model.Application;
-import com.admission.model.Course;
 import com.admission.model.User;
 import com.admission.repository.ApplicationRepository;
 import com.admission.util.ApplicationStatus;
@@ -23,16 +22,19 @@ public class ApplicationService {
         this.scoreCalculator = scoreCalculator;
     }
 
+    @Transactional(readOnly = true)
     public List<Application> findAll() {
-        return applicationRepository.findAll();
+        return applicationRepository.findAllWithCourse();
     }
 
+    @Transactional(readOnly = true)
     public Optional<Application> findById(Long id) {
-        return applicationRepository.findById(id);
+        return applicationRepository.findByIdWithDetails(id);
     }
 
+    @Transactional(readOnly = true)
     public List<Application> findByUser(User user) {
-        return applicationRepository.findByUser(user);
+        return applicationRepository.findByUserWithCourse(user);
     }
 
     public List<Application> findByUserId(Long userId) {
