@@ -19,6 +19,7 @@ public class Waitlist {
     @JoinColumn(name = "course_id", nullable = false)
     private Course course;
 
+    @Column(name = "list_rank")
     private Integer rank;
 
     @Column(name = "added_at")

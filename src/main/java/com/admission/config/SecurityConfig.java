@@ -40,6 +40,7 @@ public class SecurityConfig {
                 .requestMatchers("/", "/home", "/register", "/login", "/css/**", "/js/**", "/images/**",
                         "/h2-console/**", "/error").permitAll()
                 .requestMatchers("/admin/**").hasRole("ADMIN")
+                .requestMatchers("/documents/verify", "/documents/verify/**").hasRole("ADMIN")
                 .requestMatchers("/applications/new", "/applications/my", "/documents/upload/**",
                         "/payments/pay/**", "/dashboard/applicant").hasAnyRole("APPLICANT", "ADMIN")
                 .anyRequest().authenticated()

@@ -46,7 +46,8 @@
         </p>
 
         <div class="flex mt-2">
-            <a th:href="@{/documents/upload/{id}(id=${application.id})}" class="btn btn-outline">Upload Documents</a>
+            <a th:href="@{/documents/upload/{id}(id=${applicationId})}"
+               class="btn btn-outline">Upload Documents</a>
             <a th:if="${application.status != null and (application.status.name() == 'ACCEPTED' or application.status.name() == 'VERIFIED')}"
                th:href="@{/payments/pay/{id}(id=${application.id})}" class="btn btn-success">Pay Fee</a>
             <a th:href="@{/applications/my}" class="btn btn-outline" sec:authorize="hasRole('APPLICANT')">My Applications</a>

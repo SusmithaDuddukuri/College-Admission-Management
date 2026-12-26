@@ -19,12 +19,12 @@ public class MeritList {
     @JoinColumn(name = "course_id", nullable = false)
     private Course course;
 
-    @jakarta.persistence.Column(name = "rank_position")
+    @Column(name = "list_rank")
     private Integer rank;
 
     private Double score;
 
-    private String status; // SELECTED, WAITLISTED, REJECTED
+    private String status;
 
     @Column(name = "generated_at")
     private LocalDateTime generatedAt = LocalDateTime.now();

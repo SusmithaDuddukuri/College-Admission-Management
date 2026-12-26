@@ -5,11 +5,17 @@
 <nav th:replace="~{fragments :: navbar}"></nav>
 <div class="container">
     <div th:replace="~{fragments :: alerts}"></div>
-    <div class="card" style="max-width:640px;margin:0 auto;">
+
+    <div class="card" style="max-width:640px;margin:0 auto;" th:if="${application != null}">
         <h2>Upload Documents</h2>
-        <p class="text-muted">Application #<span th:text="${application.id}"></span> —
-            <span th:text="${application.fullName}"></span></p>
-        <form th:action="@{/documents/upload/{id}(id=${application.id})}" method="post" enctype="multipart/form-data">
+        <p class="text-muted">
+            Application #<span th:text="${applicationId}">0</span> —
+            <span th:text="${application.fullName}">Name</span>
+        </p>
+
+        <form th:action="@{/documents/upload/{id}(id=${applicationId})}" method="post" enctype="multipart/form-data">
+            <input type="hidden" th:name="${_csrf.parameterName}" th:value="${_csrf.token}"/>
+
             <div class="form-group">
                 <label>Document Type *</label>
                 <select name="documentType" required>
@@ -26,19 +32,20 @@
                 <input type="file" name="file" required accept=".pdf,.jpg,.jpeg,.png,.doc,.docx"/>
             </div>
             <button type="submit" class="btn btn-primary">Upload</button>
-            <a th:href="@{/applications/{id}(id=${application.id})}" class="btn btn-outline">Back</a>
+            <a th:href="@{/applications/{id}(id=${applicationId})}" class="btn btn-outline">Back</a>
         </form>
     </div>
+
     <div class="card" style="max-width:640px;margin:1rem auto;">
         <h3>Uploaded Documents</h3>
         <ul>
             <li th:each="d : ${documents}">
-                <span th:text="${d.documentType}"></span> —
-                <span th:text="${d.fileName}"></span>
+                <span th:text="${d.documentType}">Type</span> —
+                <span th:text="${d.fileName}">file</span>
                 <span th:if="${d.verified}" class="badge badge-accepted">Verified</span>
                 <span th:unless="${d.verified}" class="badge badge-pending">Pending</span>
             </li>
-            <li th:if="${#lists.isEmpty(documents)}" class="text-muted">No documents yet.</li>
+            <li th:if="${documents == null or #lists.isEmpty(documents)}" class="text-muted">No documents yet.</li>
         </ul>
     </div>
 </div>

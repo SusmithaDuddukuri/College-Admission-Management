@@ -98,6 +98,7 @@ public class ApplicationController {
         Application app = applicationService.findById(id)
                 .orElseThrow(() -> new IllegalArgumentException("Application not found: " + id));
         model.addAttribute("application", app);
+        model.addAttribute("applicationId", id);
         model.addAttribute("documents", documentService.findByApplicationId(id));
         model.addAttribute("allStatuses", Arrays.asList(ApplicationStatus.values()));
         return "applications/detail";

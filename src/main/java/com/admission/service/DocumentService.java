@@ -1,7 +1,9 @@
+
 package com.admission.service;
 
 import com.admission.model.Application;
 import com.admission.model.Document;
+import com.admission.model.Document.VerificationStatus;
 import com.admission.repository.DocumentRepository;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
@@ -34,19 +36,33 @@ public class DocumentService {
     }
 
     public List<Document> findUnverified() {
-        return documentRepository.findByVerifiedFalse();
+        return documentRepository.findByVerificationStatus(VerificationStatus.PENDING);
     }
 
     @Transactional
-    public Document upload(Application application, String documentType, MultipartFile file) throws IOException {
-        Path dir = Paths.get(uploadDir);
-        if (!Files.exists(dir)) {
-            Files.createDirectories(dir);
+    public Document upload(Application application, String documentType, MultipartFile file)
+            throws IOException {
+
+        if (file == null || file.isEmpty()) {
+            throw new IllegalArgumentException("Please select a document to upload");
         }
 
-        String originalName = file.getOriginalFilename() != null ? file.getOriginalFilename() : "file";
-        String storedName = UUID.randomUUID() + "_" + originalName.replaceAll("[^a-zA-Z0-9._-]", "_");
-        Path target = dir.resolve(storedName);
+        Path dir = Paths.get(uploadDir).toAbsolutePath().normalize();
+        Files.createDirectories(dir);
+
+        String originalName = file.getOriginalFilename() != null
+                ? Paths.get(file.getOriginalFilename()).getFileName().toString()
+                : "file";
+
+        String storedName = UUID.randomUUID() + "_"
+                + originalName.replaceAll("[^a-zA-Z0-9._-]", "_");
+
+        Path target = dir.resolve(storedName).normalize();
+
+        if (!target.startsWith(dir)) {
+            throw new IllegalArgumentException("Invalid file name");
+        }
+
         Files.copy(file.getInputStream(), target, StandardCopyOption.REPLACE_EXISTING);
 
         Document doc = new Document();
@@ -55,20 +71,32 @@ public class DocumentService {
         doc.setFileName(originalName);
         doc.setFileUrl(storedName);
         doc.setUploadedAt(LocalDateTime.now());
+
         return documentRepository.save(doc);
     }
 
     @Transactional
     public Document verify(Long documentId, boolean approved, String remarks) {
+
         Document doc = documentRepository.findById(documentId)
                 .orElseThrow(() -> new IllegalArgumentException("Document not found"));
-        doc.setVerified(approved);
-        doc.setVerifiedAt(LocalDateTime.now());
+
+        doc.setVerificationStatus(
+                approved ? VerificationStatus.APPROVED : VerificationStatus.REJECTED
+        );
         doc.setRemarks(remarks);
+
         return documentRepository.save(doc);
     }
 
     public Path getFilePath(String fileUrl) {
-        return Paths.get(uploadDir).resolve(fileUrl);
+        Path dir = Paths.get(uploadDir).toAbsolutePath().normalize();
+        Path file = dir.resolve(fileUrl).normalize();
+
+        if (!file.startsWith(dir)) {
+            throw new IllegalArgumentException("Invalid file path");
+        }
+
+        return file;
     }
 }

@@ -1,3 +1,4 @@
+
 package com.admission.model;
 
 import jakarta.persistence.*;
@@ -6,6 +7,12 @@ import java.time.LocalDateTime;
 @Entity
 @Table(name = "documents")
 public class Document {
+
+    public enum VerificationStatus {
+        PENDING,
+        APPROVED,
+        REJECTED
+    }
 
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
@@ -27,7 +34,9 @@ public class Document {
     @Column(name = "uploaded_at")
     private LocalDateTime uploadedAt = LocalDateTime.now();
 
-    private boolean verified = false;
+    @Enumerated(EnumType.STRING)
+    @Column(name = "verification_status", nullable = false)
+    private VerificationStatus verificationStatus = VerificationStatus.PENDING;
 
     @Column(name = "verified_at")
     private LocalDateTime verifiedAt;
@@ -54,8 +63,18 @@ public class Document {
     public LocalDateTime getUploadedAt() { return uploadedAt; }
     public void setUploadedAt(LocalDateTime uploadedAt) { this.uploadedAt = uploadedAt; }
 
-    public boolean isVerified() { return verified; }
-    public void setVerified(boolean verified) { this.verified = verified; }
+    public VerificationStatus getVerificationStatus() {
+        return verificationStatus;
+    }
+
+    public void setVerificationStatus(VerificationStatus verificationStatus) {
+        this.verificationStatus = verificationStatus;
+        this.verifiedAt = LocalDateTime.now();
+    }
+
+    public boolean isVerified() {
+        return verificationStatus == VerificationStatus.APPROVED;
+    }
 
     public LocalDateTime getVerifiedAt() { return verifiedAt; }
     public void setVerifiedAt(LocalDateTime verifiedAt) { this.verifiedAt = verifiedAt; }
