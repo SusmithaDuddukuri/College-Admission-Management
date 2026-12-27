@@ -3,11 +3,13 @@ package com.admission.controller;
 import com.admission.model.MeritList;
 import com.admission.service.CourseService;
 import com.admission.service.MeritListService;
+import jakarta.servlet.http.HttpServletResponse;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 
+import java.io.PrintWriter;
 import java.util.List;
 
 @Controller
@@ -30,8 +32,7 @@ public class MeritListController {
 
     @GetMapping("/{courseId}")
     public String view(@PathVariable Long courseId, Model model) {
-        List<MeritList> list = meritListService.findByCourse(courseId);
-        model.addAttribute("meritList", list);
+        model.addAttribute("meritList", meritListService.findByCourse(courseId));
         model.addAttribute("course", courseService.findById(courseId).orElse(null));
         model.addAttribute("waitlist", meritListService.getWaitlist(courseId));
         return "merit-list/list";
@@ -39,8 +40,35 @@ public class MeritListController {
 
     @PostMapping("/generate/{courseId}")
     public String generate(@PathVariable Long courseId, RedirectAttributes ra) {
-        List<MeritList> list = meritListService.generateForCourse(courseId);
-        ra.addFlashAttribute("message", "Merit list generated with " + list.size() + " entries");
+        try {
+            List<MeritList> list = meritListService.generateForCourse(courseId);
+            ra.addFlashAttribute("message", "Merit list generated with " + list.size() + " entries");
+        } catch (Exception e) {
+            ra.addFlashAttribute("error", "Generate failed: " + e.getMessage());
+        }
         return "redirect:/merit-list/" + courseId;
+    }
+
+    @GetMapping("/{courseId}/export")
+    public void exportCsv(@PathVariable Long courseId, HttpServletResponse response) throws Exception {
+        List<MeritList> list = meritListService.findByCourse(courseId);
+        response.setContentType("text/csv; charset=UTF-8");
+        response.setHeader("Content-Disposition", "attachment; filename=merit_list_course_" + courseId + ".csv");
+
+        PrintWriter writer = response.getWriter();
+        writer.println("Rank,Applicant,Score,Status,Percentage");
+        for (MeritList m : list) {
+            String name = m.getApplication() != null && m.getApplication().getFullName() != null
+                    ? m.getApplication().getFullName().replace(",", " ")
+                    : "";
+            double score = m.getScore() != null ? m.getScore() : 0;
+            String status = m.getStatus() != null ? m.getStatus() : "";
+            double pct = m.getApplication() != null && m.getApplication().getPercentage() != null
+                    ? m.getApplication().getPercentage()
+                    : 0;
+            int rank = m.getRank() != null ? m.getRank() : 0;
+            writer.printf("%d,%s,%.2f,%s,%.2f%n", rank, name, score, status, pct);
+        }
+        writer.flush();
     }
 }
