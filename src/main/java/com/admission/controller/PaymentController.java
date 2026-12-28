@@ -22,12 +22,18 @@ public class PaymentController {
     }
 
     @GetMapping("/pay/{applicationId}")
-    public String payForm(@PathVariable Long applicationId, Model model) {
-        Application app = applicationService.findById(applicationId)
-                .orElseThrow(() -> new IllegalArgumentException("Application not found"));
-        model.addAttribute("application", app);
-        model.addAttribute("payments", paymentService.findByApplicationId(applicationId));
-        return "payments/pay";
+    public String payForm(@PathVariable Long applicationId, Model model, RedirectAttributes ra) {
+        try {
+            Application app = applicationService.findById(applicationId)
+                    .orElseThrow(() -> new IllegalArgumentException("Application not found"));
+            model.addAttribute("application", app);
+            model.addAttribute("payments", paymentService.findByApplicationId(applicationId));
+            return "payments/pay";
+        } catch (Exception e) {
+            e.printStackTrace();
+            ra.addFlashAttribute("error", "Cannot open payment: " + e.getMessage());
+            return "redirect:/applications/my";
+        }
     }
 
     @PostMapping("/pay/{applicationId}")
@@ -36,8 +42,9 @@ public class PaymentController {
                           RedirectAttributes ra) {
         try {
             Payment payment = paymentService.processPayment(applicationId, paymentMethod);
-            ra.addFlashAttribute("message", "Payment successful! Transaction: " + payment.getTransactionId());
+            ra.addFlashAttribute("message", "Payment successful! Txn: " + payment.getTransactionId());
         } catch (Exception e) {
+            e.printStackTrace();
             ra.addFlashAttribute("error", e.getMessage());
         }
         return "redirect:/payments/pay/" + applicationId;

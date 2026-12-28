@@ -39,7 +39,6 @@ public class ApplicationController {
     @GetMapping("/new")
     public String createForm(Model model) {
         model.addAttribute("courses", courseService.findAll());
-        model.addAttribute("application", new Application());
         return "applications/create";
     }
 
@@ -94,30 +93,34 @@ public class ApplicationController {
     }
 
     @GetMapping("/{id}")
-    public String detail(@PathVariable Long id, Model model) {
-        Application app = applicationService.findById(id)
+    public String detail(@PathVariable Long id, Model model, RedirectAttributes ra) {
+        try {
+            Application app = applicationService.findById(id)
                 .orElseThrow(() -> new IllegalArgumentException("Application not found: " + id));
-        model.addAttribute("application", app);
-        model.addAttribute("applicationId", id);
-        model.addAttribute("documents", documentService.findByApplicationId(id));
-        model.addAttribute("allStatuses", Arrays.asList(ApplicationStatus.values()));
-        return "applications/detail";
+                model.addAttribute("application", app);
+                model.addAttribute("applicationId", id);   // ADD THIS
+                model.addAttribute("documents", documentService.findByApplicationId(id));
+                model.addAttribute("allStatuses", Arrays.asList(ApplicationStatus.values()));
+                return "applications/detail";
+        } catch (Exception e) {
+            e.printStackTrace();
+            ra.addFlashAttribute("error", e.getMessage());
+            return "redirect:/admin/applications";
+        }
     }
 
-    @GetMapping("/{id}/status")
-    public String status(@PathVariable Long id, Model model) {
-        Application app = applicationService.findById(id)
-                .orElseThrow(() -> new IllegalArgumentException("Application not found"));
-        model.addAttribute("application", app);
-        return "applications/status";
-    }
-
-    @PostMapping("/{id}/status")
+    @PostMapping("/{id}/update-status")
     public String updateStatus(@PathVariable Long id,
-                               @RequestParam ApplicationStatus status,
+                               @RequestParam("status") String status,
                                RedirectAttributes ra) {
-        applicationService.updateStatus(id, status);
-        ra.addFlashAttribute("message", "Status updated to " + status);
-        return "redirect:/applications/" + id;
+        try {
+            ApplicationStatus newStatus = ApplicationStatus.valueOf(status.trim().toUpperCase());
+            applicationService.updateStatus(id, newStatus);
+            ra.addFlashAttribute("message", "Application #" + id + " updated to " + newStatus);
+        } catch (Exception e) {
+            e.printStackTrace();
+            ra.addFlashAttribute("error", "Status update failed: " + e.getMessage());
+        }
+        return "redirect:/admin/applications";
     }
 }

@@ -10,6 +10,7 @@ import org.springframework.transaction.annotation.Transactional;
 
 import java.math.BigDecimal;
 import java.time.LocalDateTime;
+import java.util.Collections;
 import java.util.List;
 import java.util.Optional;
 import java.util.UUID;
@@ -26,7 +27,11 @@ public class PaymentService {
     }
 
     public List<Payment> findByApplicationId(Long applicationId) {
-        return paymentRepository.findByApplicationId(applicationId);
+        try {
+            return paymentRepository.findByApplicationId(applicationId);
+        } catch (Exception e) {
+            return Collections.emptyList();
+        }
     }
 
     public Optional<Payment> findLatestByApplication(Long applicationId) {
@@ -34,26 +39,31 @@ public class PaymentService {
     }
 
     public BigDecimal totalCollected() {
-        BigDecimal total = paymentRepository.totalFeesCollected();
-        return total != null ? total : BigDecimal.ZERO;
+        try {
+            BigDecimal total = paymentRepository.totalFeesCollected();
+            return total != null ? total : BigDecimal.ZERO;
+        } catch (Exception e) {
+            return BigDecimal.ZERO;
+        }
     }
 
-    /**
-     * Simulated payment gateway integration.
-     * In production, replace with Razorpay / Stripe / PayPal callback.
-     */
     @Transactional
     public Payment processPayment(Long applicationId, String paymentMethod) {
         Application app = applicationService.findById(applicationId)
                 .orElseThrow(() -> new IllegalArgumentException("Application not found"));
 
-        if (app.getStatus() != ApplicationStatus.ACCEPTED && app.getStatus() != ApplicationStatus.VERIFIED) {
-            throw new IllegalStateException("Payment allowed only for Accepted/Verified applications");
+        if (app.getStatus() == ApplicationStatus.REJECTED) {
+            throw new IllegalStateException("Cannot pay for a rejected application");
+        }
+        if (app.getStatus() == ApplicationStatus.ENROLLED) {
+            throw new IllegalStateException("Already enrolled / fee already paid");
         }
 
         Payment payment = new Payment();
         payment.setApplication(app);
-        payment.setAmount(app.getCourse().getFee());
+        payment.setAmount(app.getCourse() != null && app.getCourse().getFee() != null
+                ? app.getCourse().getFee()
+                : BigDecimal.ZERO);
         payment.setPaymentMethod(paymentMethod != null ? paymentMethod : "ONLINE");
         payment.setTransactionId("TXN-" + UUID.randomUUID().toString().substring(0, 12).toUpperCase());
         payment.setStatus(PaymentStatus.COMPLETED);
@@ -62,7 +72,6 @@ public class PaymentService {
 
         Payment saved = paymentRepository.save(payment);
 
-        // Mark enrolled after successful payment
         app.setStatus(ApplicationStatus.ENROLLED);
         applicationService.save(app);
 
@@ -70,6 +79,10 @@ public class PaymentService {
     }
 
     public List<Payment> findAll() {
-        return paymentRepository.findAll();
+        try {
+            return paymentRepository.findAll();
+        } catch (Exception e) {
+            return Collections.emptyList();
+        }
     }
 }

@@ -63,7 +63,7 @@ public class ApplicationService {
     @Transactional
     public Application updateStatus(Long id, ApplicationStatus status) {
         Application app = applicationRepository.findById(id)
-                .orElseThrow(() -> new IllegalArgumentException("Application not found"));
+                .orElseThrow(() -> new IllegalArgumentException("Application not found:"+id));
         app.setStatus(status);
         return applicationRepository.save(app);
     }
