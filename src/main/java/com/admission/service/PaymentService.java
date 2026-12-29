@@ -1,3 +1,4 @@
+
 package com.admission.service;
 
 import com.admission.model.Application;
@@ -21,7 +22,8 @@ public class PaymentService {
     private final PaymentRepository paymentRepository;
     private final ApplicationService applicationService;
 
-    public PaymentService(PaymentRepository paymentRepository, ApplicationService applicationService) {
+    public PaymentService(PaymentRepository paymentRepository,
+                          ApplicationService applicationService) {
         this.paymentRepository = paymentRepository;
         this.applicationService = applicationService;
     }
@@ -49,26 +51,52 @@ public class PaymentService {
 
     @Transactional
     public Payment processPayment(Long applicationId, String paymentMethod) {
-        Application app = applicationService.findById(applicationId)
-                .orElseThrow(() -> new IllegalArgumentException("Application not found"));
 
-        if (app.getStatus() == ApplicationStatus.REJECTED) {
-            throw new IllegalStateException("Cannot pay for a rejected application");
+        Application app = applicationService.findById(applicationId)
+                .orElseThrow(() ->
+                        new IllegalArgumentException("Application not found"));
+
+        if (app.getStatus() != ApplicationStatus.ACCEPTED) {
+            throw new IllegalStateException(
+                    "Payment is allowed only for accepted applications");
         }
-        if (app.getStatus() == ApplicationStatus.ENROLLED) {
-            throw new IllegalStateException("Already enrolled / fee already paid");
+
+        boolean alreadyPaid = paymentRepository.findByApplicationId(applicationId)
+                .stream()
+                .anyMatch(payment -> payment.getStatus() == PaymentStatus.COMPLETED);
+
+        if (alreadyPaid) {
+            throw new IllegalStateException(
+                    "Payment has already been completed for this application");
+        }
+
+        if (app.getCourse() == null || app.getCourse().getFee() == null
+                || app.getCourse().getFee().compareTo(BigDecimal.ZERO) <= 0) {
+            throw new IllegalStateException("Invalid course fee");
+        }
+
+        String method = paymentMethod != null
+                ? paymentMethod.trim().toUpperCase()
+                : "ONLINE";
+
+        if (!method.equals("ONLINE")
+                && !method.equals("UPI")
+                && !method.equals("CARD")
+                && !method.equals("NET_BANKING")) {
+            throw new IllegalArgumentException("Invalid payment method");
         }
 
         Payment payment = new Payment();
         payment.setApplication(app);
-        payment.setAmount(app.getCourse() != null && app.getCourse().getFee() != null
-                ? app.getCourse().getFee()
-                : BigDecimal.ZERO);
-        payment.setPaymentMethod(paymentMethod != null ? paymentMethod : "ONLINE");
-        payment.setTransactionId("TXN-" + UUID.randomUUID().toString().substring(0, 12).toUpperCase());
+        payment.setAmount(app.getCourse().getFee());
+        payment.setPaymentMethod(method);
+        payment.setTransactionId(
+                "TXN-" + UUID.randomUUID()
+                        .toString().substring(0, 12).toUpperCase());
         payment.setStatus(PaymentStatus.COMPLETED);
         payment.setPaidAt(LocalDateTime.now());
-        payment.setReceiptUrl("/payments/receipt/" + payment.getTransactionId());
+        payment.setReceiptUrl(
+                "/payments/receipt/" + payment.getTransactionId());
 
         Payment saved = paymentRepository.save(payment);
 

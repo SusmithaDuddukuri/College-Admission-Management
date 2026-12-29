@@ -1,3 +1,4 @@
+
 package com.admission.config;
 
 import com.admission.service.CustomUserDetailsService;
@@ -37,14 +38,38 @@ public class SecurityConfig {
     public SecurityFilterChain filterChain(HttpSecurity http) throws Exception {
         http
             .authorizeHttpRequests(auth -> auth
-                .requestMatchers("/", "/home", "/register", "/login", "/css/**", "/js/**", "/images/**",
-                        "/h2-console/**", "/error").permitAll()
+
+                .requestMatchers(
+                    "/", "/home", "/register", "/login",
+                    "/css/**", "/js/**", "/images/**",
+                    "/h2-console/**", "/error"
+                ).permitAll()
+
                 .requestMatchers("/admin/**").hasRole("ADMIN")
-                .requestMatchers("/documents/verify", "/documents/verify/**").hasRole("ADMIN")
-                .requestMatchers("/applications/new", "/applications/my", "/documents/upload/**",
-                        "/payments/pay/**", "/dashboard/applicant").hasAnyRole("APPLICANT", "ADMIN")
+                
+                .requestMatchers("/payments").hasRole("ADMIN")
+
+                // Merit list management is restricted to administrators.
+                .requestMatchers("/merit-list/**").hasRole("ADMIN")
+
+                // Document verification is restricted to administrators.
+                .requestMatchers(
+                    "/documents/verify",
+                    "/documents/verify/**"
+                ).hasRole("ADMIN")
+
+                // Applicant and admin operations.
+                .requestMatchers(
+                    "/applications/new",
+                    "/applications/my",
+                    "/documents/upload/**",
+                    "/payments/pay/**",
+                    "/dashboard/applicant"
+                ).hasAnyRole("APPLICANT", "ADMIN")
+
                 .anyRequest().authenticated()
             )
+
             .formLogin(form -> form
                 .loginPage("/login")
                 .loginProcessingUrl("/login")
@@ -52,14 +77,17 @@ public class SecurityConfig {
                 .failureUrl("/login?error=true")
                 .permitAll()
             )
+
             .logout(logout -> logout
                 .logoutUrl("/logout")
                 .logoutSuccessUrl("/login?logout=true")
                 .permitAll()
             )
+
             .csrf(csrf -> csrf
                 .ignoringRequestMatchers("/h2-console/**")
             )
+
             .headers(headers -> headers
                 .frameOptions(frame -> frame.sameOrigin())
             );

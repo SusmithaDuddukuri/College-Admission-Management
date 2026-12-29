@@ -1,3 +1,4 @@
+
 package com.admission.service;
 
 import com.admission.model.Application;
@@ -15,7 +16,6 @@ import org.springframework.transaction.annotation.Transactional;
 import java.time.LocalDateTime;
 import java.util.Comparator;
 import java.util.List;
-import java.util.stream.Collectors;
 
 @Service
 public class MeritListService {
@@ -44,54 +44,89 @@ public class MeritListService {
 
     @Transactional
     public List<MeritList> generateForCourse(Long courseId) {
-        Course course = courseRepository.findById(courseId)
-                .orElseThrow(() -> new IllegalArgumentException("Course not found"));
 
-        // Clear previous merit list & waitlist for this course
+        Course course = courseRepository.findById(courseId)
+                .orElseThrow(() ->
+                        new IllegalArgumentException("Course not found"));
+
+        int totalSeats = course.getTotalSeats() != null
+                ? Math.max(0, course.getTotalSeats())
+                : 0;
+
+        // Reserve seats for applicants who have already enrolled.
+        long enrolledCount = applicationService.countByCourseIdAndStatus(
+                courseId, ApplicationStatus.ENROLLED);
+
+        int remainingSeats = Math.max(
+                0, totalSeats - (int) Math.min(enrolledCount, Integer.MAX_VALUE));
+
+        // Remove previous merit list and waitlist entries.
         meritListRepository.deleteByCourseId(courseId);
         waitlistRepository.deleteByCourseId(courseId);
 
-        List<Application> apps = applicationService.findEligibleForMerit(courseId);
+        // Retrieve eligible applicants, excluding rejected and enrolled applicants.
+        List<Application> applications =
+                applicationService.findEligibleForMerit(courseId);
 
-        // Recalculate scores and sort
-        apps.forEach(a -> a.setScore(scoreCalculator.calculate(a)));
-        apps.sort(Comparator.comparing(Application::getScore, Comparator.nullsLast(Comparator.reverseOrder())));
+        // Recalculate merit scores.
+        applications.forEach(application ->
+                application.setScore(scoreCalculator.calculate(application)));
 
-        int seats = course.getTotalSeats() != null ? course.getTotalSeats() : 0;
-        int rank = 1;
-        int waitRank = 1;
+        // Sort by merit score, then percentage, then application ID.
+        applications.sort(
+                Comparator.comparing(
+                        Application::getScore,
+                        Comparator.nullsLast(Comparator.reverseOrder()))
+                .thenComparing(
+                        Application::getPercentage,
+                        Comparator.nullsLast(Comparator.reverseOrder()))
+                .thenComparing(Application::getId)
+        );
 
-        for (Application app : apps) {
+        int selectedCount = 0;
+        int waitlistRank = 1;
+        int overallRank = 1;
+
+        LocalDateTime generatedAt = LocalDateTime.now();
+
+        for (Application application : applications) {
+
             MeritList entry = new MeritList();
-            entry.setApplication(app);
+            entry.setApplication(application);
             entry.setCourse(course);
-            entry.setScore(app.getScore());
-            entry.setGeneratedAt(LocalDateTime.now());
+            entry.setScore(application.getScore());
+            entry.setRank(overallRank++);
+            entry.setGeneratedAt(generatedAt);
 
-            if (rank <= seats) {
-                entry.setRank(rank);
+            if (selectedCount < remainingSeats) {
+
                 entry.setStatus("SELECTED");
-                app.setStatus(ApplicationStatus.ACCEPTED);
-                rank++;
-            } else {
-                entry.setRank(rank);
-                entry.setStatus("WAITLISTED");
-                app.setStatus(ApplicationStatus.WAITLISTED);
+                application.setStatus(ApplicationStatus.ACCEPTED);
+                selectedCount++;
 
-                Waitlist wl = new Waitlist();
-                wl.setApplication(app);
-                wl.setCourse(course);
-                wl.setRank(waitRank++);
-                waitlistRepository.save(wl);
-                rank++;
+            } else {
+
+                entry.setStatus("WAITLISTED");
+                application.setStatus(ApplicationStatus.WAITLISTED);
+
+                Waitlist waitlist = new Waitlist();
+                waitlist.setApplication(application);
+                waitlist.setCourse(course);
+                waitlist.setRank(waitlistRank++);
+
+                waitlistRepository.save(waitlist);
             }
-            applicationService.save(app);
+
+            applicationService.save(application);
             meritListRepository.save(entry);
         }
 
-        // Update available seats
-        int selected = Math.min(seats, apps.size());
-        course.setAvailableSeats(Math.max(0, seats - selected));
+        // Update seats remaining after enrolled and newly selected applicants.
+        int availableSeats = Math.max(
+                0, totalSeats - (int) Math.min(
+                        enrolledCount + selectedCount, Integer.MAX_VALUE));
+
+        course.setAvailableSeats(availableSeats);
         courseRepository.save(course);
 
         return meritListRepository.findByCourseIdOrderByRankAsc(courseId);

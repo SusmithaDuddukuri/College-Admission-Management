@@ -53,6 +53,15 @@ public class ApplicationService {
         return applicationRepository.countByStatus(status);
     }
 
+    public long countByCourseIdAndStatus(Long courseId, ApplicationStatus status) {
+        return applicationRepository.countByCourseIdAndStatus(courseId, status);
+    }
+
+    @Transactional(readOnly = true)
+    public List<Application> findByCourseIdAndStatus(Long courseId, ApplicationStatus status) {
+        return applicationRepository.findByCourseIdAndStatusOrderByIdAsc(courseId, status);
+    }
+
     @Transactional
     public Application submit(Application application) {
         application.setScore(scoreCalculator.calculate(application));
