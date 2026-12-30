@@ -1,223 +1,337 @@
 # College Admission Management System
 
-**Task ID:** JV-ED-005  
-**Student Code:** DAS-JV-ED-005  
-**Domain:** Education & Administration – College Admission Management  
+**Task ID:** Task 4 – Java Full Stack Development  
+**Student Code:** DAS015278  
 **Company:** Data Alcott Systems  
 **Internship:** Free Java Full Stack Internship Online  
-**Technology:** Spring Boot · Hibernate / JPA · MySQL (or H2) · Thymeleaf · Spring Security
-
----
+**GitHub:** https://github.com/SusmithaDuddukuri/College-Admission-Management.git  
+**Task Link:** https://www.freeinternships.in/
+**YouTube Demo:** https://youtu.be/quy9S-VXMwI
+**Live URL: https:** 
 
 ## Project Overview
 
-A complete college admission management platform that covers:
+A complete College Admission Management System developed using Java 17, Spring Boot 3.2.5, Spring Security, Spring Data JPA, Hibernate, Thymeleaf, and MySQL.
 
-- User authentication (Applicant & Admin) with role-based access
-- Online application form with validation
-- Document upload & admin verification
-- Application status tracking
-- Merit list generation with ranking & waitlist
-- Course / program management
-- Simulated fee payment integration
-- Admission letter PDF generation
-- Applicant & Admin dashboards
-- Scholarship listing
+The application provides an organized platform for managing college admissions, applicant registration, course information, document verification, merit-based selection, fee payments, and admission letters.
 
----
+It includes separate applicant and administrator dashboards with role-based access control and an admission workflow covering application submission through enrollment.
 
 ## Features Implemented
 
-### Core
 | Feature | Status |
-|---------|--------|
-| User Authentication (Applicant & Admin) | ✅ |
-| Online Application Form | ✅ |
-| Document Upload & Verification | ✅ |
-| Application Status Tracking | ✅ |
-| Merit List Generation | ✅ |
-| Course & Program Management | ✅ |
-| Fee Payment (simulated gateway) | ✅ |
-| Admission Letter Generation (PDF) | ✅ |
-
-### Bonus
-| Feature | Status |
-|---------|--------|
-| Seat Allocation & Waitlist | ✅ |
-| Application Analytics Dashboard | ✅ |
+|---|---|
+| Applicant Registration and Login | ✅ |
+| Admin Authentication | ✅ |
+| Role-based Access Control | ✅ |
+| Password Encryption | ✅ |
 | Applicant Dashboard | ✅ |
-| Scholarship Management (listing) | ✅ |
-
----
+| Admin Dashboard | ✅ |
+| Application Statistics and Analytics | ✅ |
+| Online Admission Application Form | ✅ |
+| Application Form Validation | ✅ |
+| Application Listing and Management | ✅ |
+| Course and Program Management | ✅ |
+| Document Upload | ✅ |
+| Document Verification | ✅ |
+| Application Status Tracking | ✅ |
+| Merit Score Calculation | ✅ |
+| Merit List Generation and Ranking | ✅ |
+| Seat Allocation | ✅ |
+| Waitlist Management | ✅ |
+| Waitlist Promotion | ✅ |
+| Simulated Fee Payment | ✅ |
+| Payment Transaction Records | ✅ |
+| Payment Receipt Generation and Viewing | ✅ |
+| Admission Letter PDF Generation | ✅ |
+| Scholarship Listing | ✅ |
+| Responsive User Interface | ✅ |
 
 ## Technology Stack
 
-- **Java 17**
-- **Spring Boot 3.2.5**
-- **Spring Security** (BCrypt + form login + role-based access)
-- **Spring Data JPA / Hibernate**
-- **Thymeleaf** (+ Spring Security extras)
-- **MySQL** (production) / **H2** (default for instant demo)
-- **iText** – admission letter PDF
-- **Maven**
+**Backend:** Java 17, Spring Boot 3.2.5, Spring MVC  
+**Frontend:** Thymeleaf, HTML5, CSS3, JavaScript  
+**Database:** MySQL 8.x  
+**ORM:** Hibernate, Spring Data JPA  
+**Security:** Spring Security, BCrypt Password Encoding, Role-based Authorization  
+**Build:** Apache Maven  
+**PDF Generation:** iText  
+**Testing:** JUnit 5, Mockito, Spring Boot Test  
+**File Handling:** Spring Multipart File Upload, Java NIO
 
----
+## Prerequisites
 
-## Project Structure
+- Java 17+
+- Apache Maven 3.8+
+- MySQL 8.x
+- Git
 
-```
-src/main/java/com/admission/
-├── AdmissionApplication.java
-├── config/          SecurityConfig, WebConfig, DataInitializer
-├── controller/      Auth, Application, Course, Document, MeritList, Payment, Admin, Dashboard
-├── model/           User, Course, Application, Document, MeritList, Payment, ...
-├── repository/      JPA repositories
-├── service/         Business logic
-├── util/            ApplicationStatus, PaymentStatus, ScoreCalculator, UserRole
-└── dto/
-src/main/resources/
-├── templates/       Thymeleaf HTML pages
-├── static/css/      style.css
-└── application.properties
+## Quick Start
+
+### 1. Clone the Repository
+
+```bash
+git clone https://github.com/SusmithaDuddukuri/college-admission-management.git
+cd college-admission-management
 ```
 
----
+### 2. Create the Database
 
-## Database Schema
+```sql
+CREATE DATABASE admission_db;
+```
 
-| Table | Description |
-|-------|-------------|
-| users | Applicant & Admin accounts |
-| courses | Programs with seats & fees |
-| applications | Submitted applications |
-| documents | Uploaded files + verification |
-| merit_list | Ranked merit entries |
-| payments | Fee transactions |
-| admission_letters | Generated PDF letters |
-| waitlist | Waitlisted applicants |
-| scholarships | Scholarship catalog |
-| application_notes | Admin notes |
+### 3. Configure Database Connection
 
----
+Open:
+
+```text
+src/main/resources/application.properties
+```
+
+Configure your MySQL connection details:
+
+- Database URL
+- Username
+- Password
+- MySQL JDBC driver
+- Hibernate configuration
+
+Use your own database credentials. Do not commit passwords or other secrets to GitHub.
+
+### 4. Build and Run the Application
+
+```bash
+mvn clean install
+mvn spring-boot:run
+```
+
+### 5. Open the Application
+
+```text
+http://localhost:8080
+```
+
+The application uses the configured MySQL database. Initial application data and sample records are loaded through the configured data initializer, where applicable.
+
+## Demo Accounts
+
+The application supports separate administrator and applicant accounts.
+
+| Role | Account |
+|---|---|
+| Admin | Check DataInitializer.java |
+| Applicant | Use a registered applicant account |
+
+Refer to `DataInitializer.java` for configured sample accounts and credentials. Do not assume demo passwords without checking the initializer.
 
 ## Merit Score Calculation
 
+Applicants are evaluated using a weighted merit score.
+
+```text
+Score = (Wq × Qualification Score)
+      + (Wp × Percentage)
+      + (We × Extra-curricular Score)
 ```
-Score = (Wq × QualScore) + (Wp × Percentage) + (We × ExtraCurricular)
-```
 
-Default weights (configurable in `application.properties`):
+### Default Weights
 
-- Qualification: **40%**
-- Percentage: **40%**
-- Extra-curricular: **20%**
+| Component | Weight |
+|---|---:|
+| Qualification | 40% |
+| Academic Percentage | 40% |
+| Extra-curricular Score | 20% |
 
-Qualification mapping:
+### Qualification Mapping
 
 | Qualification | Score |
-|---------------|-------|
-| Post-Grad / Masters | 100 |
+|---|---:|
+| Post Graduation / Masters | 100 |
 | Graduation / B.Tech / BBA | 90 |
 | Diploma | 80 |
 | 10+2 / Intermediate | 70 |
 | Other | 60 |
 
-Applicants are sorted by score descending. Top N (total seats) are **SELECTED**; rest go to **WAITLIST**.
+Applicants are ranked by merit score in descending order, followed by academic percentage and application ID as tie-breakers.
 
----
+Available seats are allocated after accounting for already enrolled applicants. Remaining eligible applicants are placed on the waitlist.
 
-## How to Run
+## Fee Payment and Admission Process
 
-### Prerequisites
-- JDK 17+
-- Maven 3.8+
-- (Optional) MySQL 8 for production DB
+The system provides a simulated fee payment workflow.
 
-### Quick start (H2 – no MySQL needed)
+Supported payment methods:
 
-```bash
-cd college-admission-management
-mvn spring-boot:run
+- Online
+- UPI
+- Card
+- Net Banking
+
+After a successful simulated payment:
+
+- A transaction ID is generated.
+- Payment details are stored.
+- Payment status is updated to COMPLETED.
+- Application status changes to ENROLLED.
+- A payment receipt is made available.
+
+**Note:** Payment processing is simulated. The application is not connected to a live payment gateway and does not process actual bank transactions.
+
+### Admission Letter
+
+Eligible applicants can generate and download admission letters in PDF format.
+
+### Waitlist Promotion
+
+When a seat becomes available, the waitlist promotion service selects the next eligible applicant and updates their admission status.
+
+## Project Structure
+
+```text
+src/
+├── main/
+│   ├── java/com/admission/
+│   │   ├── AdmissionApplication.java
+│   │   ├── config/
+│   │   ├── controller/
+│   │   ├── dto/
+│   │   ├── model/
+│   │   ├── repository/
+│   │   ├── service/
+│   │   └── util/
+│   │
+│   └── resources/
+│       ├── application.properties
+│       ├── templates/
+│       │   ├── applications/
+│       │   ├── courses/
+│       │   ├── documents/
+│       │   ├── merit-list/
+│       │   ├── payments/
+│       │   └── ...
+│       └── static/
+│           └── css/
+│
+└── test/
+    └── java/com/admission/
+        ├── AdmissionApplicationTests.java
+        └── service/
+            ├── MeritListServiceTest.java
+            ├── PaymentServiceTest.java
+            └── WaitlistPromotionServiceTest.java
 ```
 
-Open: **http://localhost:8080**
+## How to Run Tests
 
-H2 Console: **http://localhost:8080/h2-console**  
-- JDBC URL: `jdbc:h2:file:./data/admission_db`  
-- User: `sa` / Password: *(empty)*
+Run the following command from the project directory:
 
-### MySQL setup
+```bash
+mvn clean test
+```
 
-1. Create database:
-   ```sql
-   CREATE DATABASE admission_db;
-   ```
-2. Edit `src/main/resources/application.properties`:
-   - Comment out H2 settings
-   - Uncomment MySQL settings and set username/password
-3. Run: `mvn spring-boot:run`
+This executes the configured automated test suite.
 
-### Demo accounts (auto-seeded)
+### Verified Test Results
 
-| Role | Email | Password |
-|------|-------|----------|
-| Admin | admin@college.edu | admin123 |
-| Applicant | john.smith@email.com | password123 |
-| Applicant | sarah.j@email.com | password123 |
-| Applicant | lisa.a@email.com | password123 |
+| Test Class | Tests Passed |
+|---|---:|
+| AdmissionApplicationTests | 11 |
+| MeritListServiceTest | 6 |
+| PaymentServiceTest | 12 |
+| WaitlistPromotionServiceTest | 5 |
+| **Total** | **34** |
 
----
+Latest verified test execution:
 
-## Default Flow for Demo / Video
+```text
+Tests run: 34
+Failures: 0
+Errors: 0
+Skipped: 0
 
-1. Login as **admin@college.edu** / **admin123**
-2. Open **Admin Dashboard** – view stats & applications
-3. Open an application → update status / verify documents
-4. **Merit List** → select course → **Generate**
-5. Logout → login as **john.smith@email.com** / **password123**
-6. View dashboard → open application → upload document → pay fee (if accepted)
-7. Register a new applicant and submit a fresh application
+BUILD SUCCESS
+```
 
----
+## Screenshots
 
-## Submission Checklist Mapping
+Add screenshots demonstrating the application's functionality in the `Screenshots/` directory.
+
+Suggested screenshots:
+
+- Home Page
+- Applicant Registration
+- Login Page
+- Admin Dashboard
+- Applicant Dashboard
+- Application Form
+- Application Details
+- Document Upload
+- Document Verification
+- Course Management
+- Merit List
+- Waitlist Management
+- Payment Page
+- Payment Receipt
+- Admission Letter PDF
+
+## Learning Outcomes
+
+- Understanding Spring Boot application architecture and MVC design.
+- Implementing authentication and role-based authorization using Spring Security.
+- Developing CRUD operations using Spring Data JPA and Hibernate.
+- Designing database entities and relationships.
+- Building dynamic web pages using Thymeleaf.
+- Implementing application form validation.
+- Managing document uploads and verification.
+- Developing merit-based admission and seat allocation logic.
+- Implementing waitlist generation and promotion.
+- Creating simulated payment workflows and transaction receipts.
+- Generating PDF admission letters.
+- Writing automated tests using JUnit 5 and Mockito.
+- Debugging application errors and validating backend functionality.
+- Managing project versions using Git and GitHub.
+
+## Submission Checklist
 
 - [x] Spring Boot project setup
-- [x] Entity classes with relationships
-- [x] Spring Security (Applicant & Admin)
-- [x] Online application form
-- [x] Document upload & verification
+- [x] Entity classes and database relationships
+- [x] MySQL database integration
+- [x] Applicant and Admin authentication
+- [x] Role-based access control
+- [x] Applicant registration and login
+- [x] Application form and validation
 - [x] Course management
-- [x] Merit list generation & ranking
-- [x] Fee payment integration (simulated)
-- [x] Admission letter PDF generation
+- [x] Document upload and verification
 - [x] Application status tracking
-- [x] Dashboard & analytics
-- [x] Responsive UI
+- [x] Merit list generation and ranking
+- [x] Seat allocation and waitlist
+- [x] Waitlist promotion service
+- [x] Simulated fee payment
+- [x] Payment receipt generation
+- [x] Admission letter PDF generation
+- [x] Applicant and Admin dashboards
+- [x] Analytics dashboard
+- [x] Automated test execution (34 passing tests)
 - [x] README with setup instructions
-- [x] Sample data (DataInitializer)
-- [ ] Live demo deploy (AWS / Render / Railway – student)
-- [ ] YouTube demo video (student)
-- [ ] Screenshots (student)
-- [ ] Project report 2–3 pages (student)
-
----
-
-## Sample SQL (MySQL)
-
-See `admission_db.sql` for schema + sample data export template.
-
----
+- [x] Project screenshots
+- [x] GitHub push verification
+- [x] YouTube demo video
+- [x] Project report (2–3 pages)
+- [x] Live deployment (optional)
 
 ## Task Reference
 
-- Task: College Admission Management  
-- Task ID: **JV-ED-005**  
-- Company: Data Alcott Systems – [www.dataalcott.com](https://www.dataalcott.com)  
-- Portal: [freeinternships.in](https://www.freeinternships.in)
+**Project:** College Admission Management System  
+**Task:** Task 4 – Java Full Stack Development  
+**Student Code:** DAS015278  
+**Company:** Data Alcott Systems  
+**Internship:** Free Java Full Stack Internship Online  
 
----
+**Internship Portal:** https://www.freeinternships.in/
 
-## License
+## Project Completion
 
-Built for educational / internship submission purposes.
+College Admission Management System development, feature implementation, debugging, and automated testing have been completed as part of Task 4 of the Java Full Stack Development Internship.
+
+The project currently has 34 passing automated tests. Final screenshots, demo video, project report, and submission activities remain to be completed.

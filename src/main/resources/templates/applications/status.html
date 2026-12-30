@@ -1,21 +1,133 @@
+
 <!DOCTYPE html>
 <html xmlns:th="http://www.thymeleaf.org">
+
 <head th:replace="~{fragments :: head('Application Status')}"></head>
+
 <body>
+
 <nav th:replace="~{fragments :: navbar}"></nav>
+
 <div class="container">
+
     <div class="card text-center">
-        <h2>Application Status</h2>
-        <p>Application #<span th:text="${application.id}"></span></p>
-        <p style="font-size:1.5rem;margin:1rem 0;">
-            <span class="badge" th:classappend="'badge-' + ${#strings.toLowerCase(application.status.name())}"
-                  th:text="${application.status}" style="font-size:1rem;padding:0.5rem 1.2rem;">PENDING</span>
+
+        <h2>Application Status Tracking</h2>
+
+        <p>
+            Application #
+            <strong th:text="${application.id}">1</strong>
         </p>
-        <p th:text="${application.course.name}"></p>
-        <p class="text-muted">Score: <span th:text="${application.score}"></span></p>
-        <a th:href="@{/applications/{id}(id=${application.id})}" class="btn btn-primary mt-2">View Details</a>
+
+        <!-- Current status -->
+        <div style="margin:1.5rem 0;">
+
+            <span class="badge"
+                  th:classappend="${application.status != null ? 'badge-' + #strings.toLowerCase(application.status.name()) : 'badge-pending'}"
+                  th:text="${application.status != null ? application.status : 'PENDING'}"
+                  style="font-size:1rem;padding:0.6rem 1.5rem;">
+                PENDING
+            </span>
+
+        </div>
+
+        <!-- Status explanation -->
+        <div style="margin:1rem 0;">
+
+            <p th:if="${application.status == null or application.status.name() == 'PENDING'}">
+                Your application has been submitted and is awaiting review.
+            </p>
+
+            <p th:if="${application.status != null and application.status.name() == 'VERIFIED'}">
+                Your submitted documents have been verified. Your application is being considered.
+            </p>
+
+            <p th:if="${application.status != null and application.status.name() == 'ACCEPTED'}">
+                Congratulations! Your application has been accepted. Please complete the fee payment to proceed with admission.
+            </p>
+
+            <p th:if="${application.status != null and application.status.name() == 'REJECTED'}">
+                Your application has been rejected. Please contact the admission office for further information.
+            </p>
+
+            <p th:if="${application.status != null and application.status.name() == 'WAITLISTED'}">
+                Your application is currently on the waiting list. You may be considered if a seat becomes available.
+            </p>
+
+            <p th:if="${application.status != null and application.status.name() == 'ENROLLED'}">
+                Your admission is confirmed. You are successfully enrolled in the selected course.
+            </p>
+
+        </div>
+
+        <hr>
+
+        <!-- Application information -->
+        <h3>Application Information</h3>
+
+        <div style="text-align:left;margin:1rem auto;max-width:500px;">
+
+            <p>
+                <strong>Applicant Name:</strong>
+                <span th:text="${application.fullName}">Applicant</span>
+            </p>
+
+            <p>
+                <strong>Email:</strong>
+                <span th:text="${application.email}">email@example.com</span>
+            </p>
+
+            <p>
+                <strong>Course:</strong>
+                <span th:text="${application.course != null ? application.course.name : 'Not assigned'}">
+                    Course
+                </span>
+            </p>
+
+            <p>
+                <strong>Application Score:</strong>
+                <span th:text="${application.score != null ? application.score : 'Not calculated'}">
+                    Not calculated
+                </span>
+            </p>
+
+            <p>
+                <strong>Percentage:</strong>
+                <span th:text="${application.percentage != null ? application.percentage : 'N/A'}">
+                    N/A
+                </span>
+            </p>
+
+        </div>
+
+        <hr>
+
+        <!-- Available actions -->
+        <div style="margin-top:1rem;">
+
+            <a th:if="${application.status != null and application.status.name() == 'ACCEPTED'}"
+               th:href="@{|/payments/pay/${application.id}|}"
+               class="btn btn-success">
+                Pay Admission Fee
+            </a>
+
+            <a th:href="@{|/applications/${application.id}|}"
+               class="btn btn-primary">
+                View Application Details
+            </a>
+
+            <a th:href="@{/applications/my}"
+               class="btn btn-outline">
+                My Applications
+            </a>
+
+        </div>
+
     </div>
+
 </div>
+
 <footer th:replace="~{fragments :: footer}"></footer>
+
 </body>
 </html>

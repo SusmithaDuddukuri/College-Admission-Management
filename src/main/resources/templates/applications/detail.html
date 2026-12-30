@@ -1,4 +1,3 @@
-
 <!DOCTYPE html>
 <html xmlns:th="http://www.thymeleaf.org"
       xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
@@ -19,67 +18,67 @@
          class="alert alert-error"
          th:text="${error}"></div>
 
-    <div class="card" th:if="${application != null}">
+    <!-- APPLICATION DETAILS -->
+    <div class="card" th:if="${applicationDetails != null}">
 
         <h2>
             Application #
-            <span th:text="${applicationId}">1</span>
+            <span th:text="${applicationDetails.id}">1</span>
         </h2>
 
         <p>
             <strong>Name:</strong>
-            <span th:text="${application.fullName}">Applicant</span>
+            <span th:text="${applicationDetails.fullName}">Applicant</span>
         </p>
 
         <p>
             <strong>Email:</strong>
-            <span th:text="${application.email}">email@example.com</span>
+            <span th:text="${applicationDetails.email}">email@example.com</span>
         </p>
 
         <p>
             <strong>Phone:</strong>
-            <span th:text="${application.phone}">0000000000</span>
+            <span th:text="${applicationDetails.phone}">0000000000</span>
         </p>
 
         <p>
             <strong>Course:</strong>
-            <span th:text="${application.course != null ? application.course.name : 'Not assigned'}">
+            <span th:text="${applicationDetails.course != null ? applicationDetails.course.name : 'Not assigned'}">
                 Course
             </span>
         </p>
 
         <p>
             <strong>Percentage:</strong>
-            <span th:text="${application.percentage}">0</span>
+            <span th:text="${applicationDetails.percentage}">0</span>
         </p>
 
         <p>
             <strong>Score:</strong>
-            <span th:text="${application.score != null ? application.score : 'N/A'}">N/A</span>
+            <span th:text="${applicationDetails.score != null ? applicationDetails.score : 'N/A'}">N/A</span>
         </p>
 
         <p>
             <strong>Status:</strong>
-            <span th:text="${application.status}">PENDING</span>
+            <span th:text="${applicationDetails.status}">PENDING</span>
         </p>
 
-        <!-- Application actions -->
+        <!-- APPLICATION ACTIONS -->
         <div style="margin-top:1rem;">
 
-            <a th:href="@{|/documents/upload/${applicationId}|}"
+            <a th:href="@{|/documents/upload/${applicationDetails.id}|}"
                class="btn btn-outline">
                 Upload Documents
             </a>
 
-            <a th:if="${application.status.name() == 'ACCEPTED'}"
-               th:href="@{|/payments/pay/${applicationId}|}"
+            <a th:if="${applicationDetails.status != null and applicationDetails.status.name() == 'ACCEPTED'}"
+               th:href="@{|/payments/pay/${applicationDetails.id}|}"
                class="btn btn-success">
                 Pay Fee
             </a>
 
-            <!-- Generate admission letter -->
-            <form th:if="${(application.status.name() == 'ACCEPTED' or application.status.name() == 'ENROLLED') and admissionLetter == null}"
-                  th:action="@{|/admission-letters/generate/${applicationId}|}"
+            <form th:if="${applicationDetails.status != null and (applicationDetails.status.name() == 'ACCEPTED' or applicationDetails.status.name() == 'ENROLLED') and admissionLetter == null}"
+                  th:action="@{|/admission-letters/generate/${applicationDetails.id}|}"
                   method="post"
                   style="display:inline;">
 
@@ -93,9 +92,8 @@
 
             </form>
 
-            <!-- Download existing admission letter -->
             <a th:if="${admissionLetter != null}"
-               th:href="@{|/admission-letters/download/${applicationId}|}"
+               th:href="@{|/admission-letters/download/${applicationDetails.id}|}"
                class="btn btn-success">
                 Download Admission Letter
             </a>
@@ -113,13 +111,13 @@
 
         </div>
 
-        <!-- Admin status management -->
+        <!-- ADMIN STATUS UPDATE -->
         <div sec:authorize="hasRole('ADMIN')"
              style="margin-top:1.5rem;border-top:1px solid #ccc;padding-top:1rem;">
 
             <h3>Update Status</h3>
 
-            <form th:action="@{|/applications/${applicationId}/status|}"
+            <form th:action="@{|/applications/${applicationDetails.id}/status|}"
                   method="post">
 
                 <input type="hidden"
@@ -127,12 +125,37 @@
                        th:value="${_csrf.token}"/>
 
                 <select name="status">
-                    <option value="PENDING">PENDING</option>
-                    <option value="VERIFIED">VERIFIED</option>
-                    <option value="ACCEPTED">ACCEPTED</option>
-                    <option value="REJECTED">REJECTED</option>
-                    <option value="WAITLISTED">WAITLISTED</option>
-                    <option value="ENROLLED">ENROLLED</option>
+
+                    <option value="PENDING"
+                            th:selected="${applicationDetails.status != null and applicationDetails.status.name() == 'PENDING'}">
+                        PENDING
+                    </option>
+
+                    <option value="VERIFIED"
+                            th:selected="${applicationDetails.status != null and applicationDetails.status.name() == 'VERIFIED'}">
+                        VERIFIED
+                    </option>
+
+                    <option value="ACCEPTED"
+                            th:selected="${applicationDetails.status != null and applicationDetails.status.name() == 'ACCEPTED'}">
+                        ACCEPTED
+                    </option>
+
+                    <option value="REJECTED"
+                            th:selected="${applicationDetails.status != null and applicationDetails.status.name() == 'REJECTED'}">
+                        REJECTED
+                    </option>
+
+                    <option value="WAITLISTED"
+                            th:selected="${applicationDetails.status != null and applicationDetails.status.name() == 'WAITLISTED'}">
+                        WAITLISTED
+                    </option>
+
+                    <option value="ENROLLED"
+                            th:selected="${applicationDetails.status != null and applicationDetails.status.name() == 'ENROLLED'}">
+                        ENROLLED
+                    </option>
+
                 </select>
 
                 <button type="submit" class="btn btn-primary btn-sm">
@@ -145,8 +168,95 @@
 
     </div>
 
-    <!-- Uploaded documents -->
-    <div class="card" style="margin-top:1rem;">
+    <!-- APPLICATION NOT FOUND -->
+    <div class="card" th:if="${applicationDetails == null}">
+
+        <h3>Application not found</h3>
+
+        <p>The requested application could not be found.</p>
+
+        <a th:href="@{/applications/my}" class="btn btn-outline">
+            My Applications
+        </a>
+
+    </div>
+
+    <!-- PAYMENT HISTORY -->
+    <div class="card"
+         style="margin-top:1rem;"
+         th:if="${applicationDetails != null}">
+
+        <h3>Payment Details</h3>
+
+        <div th:if="${payments != null and !#lists.isEmpty(payments)}">
+
+            <table>
+
+                <thead>
+                    <tr>
+                        <th>Transaction ID</th>
+                        <th>Amount</th>
+                        <th>Payment Method</th>
+                        <th>Payment Date</th>
+                        <th>Status</th>
+                        <th>Receipt</th>
+                    </tr>
+                </thead>
+
+                <tbody>
+
+                    <tr th:each="p : ${payments}">
+
+                        <td th:text="${p.transactionId}">TXN</td>
+
+                        <td>
+                            &#8377;
+                            <span th:text="${p.amount}">0</span>
+                        </td>
+
+                        <td th:text="${p.paymentMethod}">ONLINE</td>
+
+                        <td th:text="${p.paidAt != null ? #temporals.format(p.paidAt, 'dd-MM-yyyy HH:mm:ss') : 'N/A'}">
+                            Date
+                        </td>
+
+                        <td th:text="${p.status}">COMPLETED</td>
+
+                        <td>
+
+                            <a th:if="${p.status != null and p.status.name() == 'COMPLETED'}"
+                               th:href="@{/payments/receipt/{transactionId}(transactionId=${p.transactionId})}"
+                               class="btn btn-outline btn-sm">
+                                View Receipt
+                            </a>
+
+                            <span th:unless="${p.status != null and p.status.name() == 'COMPLETED'}">
+                                Not available
+                            </span>
+
+                        </td>
+
+                    </tr>
+
+                </tbody>
+
+            </table>
+
+        </div>
+
+        <div th:if="${payments == null or #lists.isEmpty(payments)}"
+             class="alert alert-info">
+
+            No payment records found for this application.
+
+        </div>
+
+    </div>
+
+    <!-- DOCUMENTS -->
+    <div class="card"
+         style="margin-top:1rem;"
+         th:if="${applicationDetails != null}">
 
         <h3>Documents</h3>
 
@@ -175,7 +285,9 @@
                 </tr>
 
                 <tr th:if="${documents == null or #lists.isEmpty(documents)}">
+
                     <td colspan="3">No documents yet.</td>
+
                 </tr>
 
             </tbody>

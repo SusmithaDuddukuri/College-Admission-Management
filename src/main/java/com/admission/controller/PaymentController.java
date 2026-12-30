@@ -5,6 +5,8 @@ import com.admission.model.Application;
 import com.admission.model.Payment;
 import com.admission.service.ApplicationService;
 import com.admission.service.PaymentService;
+
+import org.springframework.security.access.AccessDeniedException;
 import org.springframework.security.core.Authentication;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
@@ -18,84 +20,162 @@ public class PaymentController {
     private final PaymentService paymentService;
     private final ApplicationService applicationService;
 
-    public PaymentController(PaymentService paymentService,
-                             ApplicationService applicationService) {
+    public PaymentController(
+            PaymentService paymentService,
+            ApplicationService applicationService) {
+
         this.paymentService = paymentService;
         this.applicationService = applicationService;
     }
 
     private boolean isAdmin(Authentication authentication) {
-        return authentication.getAuthorities().stream()
+
+        return authentication != null
+                && authentication.getAuthorities().stream()
                 .anyMatch(authority ->
                         authority.getAuthority().equals("ROLE_ADMIN"));
     }
 
     private Application getAuthorizedApplication(
-            Long applicationId, Authentication authentication) {
+            Long applicationId,
+            Authentication authentication) {
+
+        if (authentication == null) {
+            throw new AccessDeniedException(
+                    "Authentication is required.");
+        }
 
         Application app = applicationService.findById(applicationId)
                 .orElseThrow(() ->
-                        new IllegalArgumentException("Application not found"));
+                        new IllegalArgumentException(
+                                "Application not found."));
 
-        boolean admin = isAdmin(authentication);
+        if (isAdmin(authentication)) {
+            return app;
+        }
 
-        if (!admin && (app.getUser() == null
-                || !app.getUser().getEmail().equalsIgnoreCase(
-                        authentication.getName()))) {
-            throw new SecurityException(
-                    "You are not authorized to access this application");
+        if (app.getUser() == null
+                || app.getUser().getEmail() == null
+                || !app.getUser().getEmail()
+                .equalsIgnoreCase(authentication.getName())) {
+
+            throw new AccessDeniedException(
+                    "You are not authorized to access this application.");
         }
 
         return app;
     }
 
     @GetMapping("/pay/{applicationId}")
-    public String payForm(@PathVariable Long applicationId,
-                          Model model,
-                          Authentication authentication,
-                          RedirectAttributes ra) {
+    public String payForm(
+            @PathVariable Long applicationId,
+            Model model,
+            Authentication authentication,
+            RedirectAttributes ra) {
+
         try {
+
             Application app = getAuthorizedApplication(
                     applicationId, authentication);
 
-            model.addAttribute("application", app);
-            model.addAttribute("payments",
+            model.addAttribute("paymentApplication", app);
+
+            model.addAttribute(
+                    "payments",
                     paymentService.findByApplicationId(applicationId));
 
             return "payments/pay";
 
         } catch (Exception e) {
+
             ra.addFlashAttribute("error", e.getMessage());
+
             return "redirect:/applications/my";
         }
     }
 
     @PostMapping("/pay/{applicationId}")
-    public String process(@PathVariable Long applicationId,
-                          @RequestParam(defaultValue = "ONLINE")
-                          String paymentMethod,
-                          Authentication authentication,
-                          RedirectAttributes ra) {
+    public String process(
+            @PathVariable Long applicationId,
+            @RequestParam(defaultValue = "ONLINE")
+            String paymentMethod,
+            Authentication authentication,
+            RedirectAttributes ra) {
+
         try {
-            getAuthorizedApplication(applicationId, authentication);
+
+            getAuthorizedApplication(
+                    applicationId, authentication);
 
             Payment payment = paymentService.processPayment(
                     applicationId, paymentMethod);
 
-            ra.addFlashAttribute("message",
-                    "Payment successful! Transaction: "
-                            + payment.getTransactionId());
+            // Open the receipt immediately after successful payment.
+            return "redirect:/payments/receipt/"
+                    + payment.getTransactionId();
 
         } catch (Exception e) {
+
             ra.addFlashAttribute("error", e.getMessage());
+
+            return "redirect:/payments/pay/" + applicationId;
+        }
+    }
+
+    @GetMapping("/receipt/{transactionId}")
+    public String receipt(
+            @PathVariable String transactionId,
+            Authentication authentication,
+            Model model) {
+
+        if (authentication == null) {
+            throw new AccessDeniedException(
+                    "Authentication is required.");
         }
 
-        return "redirect:/payments/pay/" + applicationId;
+        Payment payment = paymentService.findAll()
+                .stream()
+                .filter(p -> transactionId.equals(
+                        p.getTransactionId()))
+                .findFirst()
+                .orElseThrow(() ->
+                        new IllegalArgumentException(
+                                "Payment receipt not found."));
+
+        Application app = payment.getApplication();
+
+        if (!isAdmin(authentication)) {
+
+            if (app == null
+                    || app.getUser() == null
+                    || app.getUser().getEmail() == null
+                    || !app.getUser().getEmail()
+                    .equalsIgnoreCase(authentication.getName())) {
+
+                throw new AccessDeniedException(
+                        "You are not authorized to view this receipt.");
+            }
+        }
+
+        model.addAttribute("payment", payment);
+
+        return "payments/receipt";
     }
 
     @GetMapping
-    public String list(Model model) {
-        model.addAttribute("payments", paymentService.findAll());
+    public String list(
+            Authentication authentication,
+            Model model) {
+
+        if (!isAdmin(authentication)) {
+            throw new AccessDeniedException(
+                    "Only administrators can view all payments.");
+        }
+
+        model.addAttribute(
+                "payments",
+                paymentService.findAll());
+
         return "payments/list";
     }
 }

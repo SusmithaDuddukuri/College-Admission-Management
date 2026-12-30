@@ -1,3 +1,4 @@
+
 package com.admission.service;
 
 import com.admission.model.Application;
@@ -16,10 +17,16 @@ public class ApplicationService {
 
     private final ApplicationRepository applicationRepository;
     private final ScoreCalculator scoreCalculator;
+    private final WaitlistPromotionService waitlistPromotionService;
 
-    public ApplicationService(ApplicationRepository applicationRepository, ScoreCalculator scoreCalculator) {
+    public ApplicationService(
+            ApplicationRepository applicationRepository,
+            ScoreCalculator scoreCalculator,
+            WaitlistPromotionService waitlistPromotionService) {
+
         this.applicationRepository = applicationRepository;
         this.scoreCalculator = scoreCalculator;
+        this.waitlistPromotionService = waitlistPromotionService;
     }
 
     @Transactional(readOnly = true)
@@ -53,13 +60,17 @@ public class ApplicationService {
         return applicationRepository.countByStatus(status);
     }
 
-    public long countByCourseIdAndStatus(Long courseId, ApplicationStatus status) {
-        return applicationRepository.countByCourseIdAndStatus(courseId, status);
+    public long countByCourseIdAndStatus(
+            Long courseId, ApplicationStatus status) {
+        return applicationRepository.countByCourseIdAndStatus(
+                courseId, status);
     }
 
     @Transactional(readOnly = true)
-    public List<Application> findByCourseIdAndStatus(Long courseId, ApplicationStatus status) {
-        return applicationRepository.findByCourseIdAndStatusOrderByIdAsc(courseId, status);
+    public List<Application> findByCourseIdAndStatus(
+            Long courseId, ApplicationStatus status) {
+        return applicationRepository.findByCourseIdAndStatusOrderByIdAsc(
+                courseId, status);
     }
 
     @Transactional
@@ -71,10 +82,29 @@ public class ApplicationService {
 
     @Transactional
     public Application updateStatus(Long id, ApplicationStatus status) {
+
         Application app = applicationRepository.findById(id)
-                .orElseThrow(() -> new IllegalArgumentException("Application not found:"+id));
+                .orElseThrow(() ->
+                        new IllegalArgumentException(
+                                "Application not found: " + id));
+
+        ApplicationStatus previousStatus = app.getStatus();
+
         app.setStatus(status);
-        return applicationRepository.save(app);
+        Application updated = applicationRepository.save(app);
+
+        boolean seatReleased =
+                (previousStatus == ApplicationStatus.ACCEPTED
+                        || previousStatus == ApplicationStatus.ENROLLED)
+                && status != ApplicationStatus.ACCEPTED
+                && status != ApplicationStatus.ENROLLED;
+
+        if (seatReleased && app.getCourse() != null) {
+            waitlistPromotionService.promoteNext(
+                    app.getCourse().getId());
+        }
+
+        return updated;
     }
 
     @Transactional

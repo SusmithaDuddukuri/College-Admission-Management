@@ -2,6 +2,7 @@
 package com.admission.config;
 
 import com.admission.service.CustomUserDetailsService;
+
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.security.authentication.dao.DaoAuthenticationProvider;
@@ -17,7 +18,9 @@ public class SecurityConfig {
 
     private final CustomUserDetailsService userDetailsService;
 
-    public SecurityConfig(CustomUserDetailsService userDetailsService) {
+    public SecurityConfig(
+            CustomUserDetailsService userDetailsService) {
+
         this.userDetailsService = userDetailsService;
     }
 
@@ -28,14 +31,20 @@ public class SecurityConfig {
 
     @Bean
     public DaoAuthenticationProvider authenticationProvider() {
-        DaoAuthenticationProvider auth = new DaoAuthenticationProvider();
+
+        DaoAuthenticationProvider auth =
+                new DaoAuthenticationProvider();
+
         auth.setUserDetailsService(userDetailsService);
         auth.setPasswordEncoder(passwordEncoder());
+
         return auth;
     }
 
     @Bean
-    public SecurityFilterChain filterChain(HttpSecurity http) throws Exception {
+    public SecurityFilterChain filterChain(
+            HttpSecurity http) throws Exception {
+
         http
             .authorizeHttpRequests(auth -> auth
 
@@ -45,20 +54,20 @@ public class SecurityConfig {
                     "/h2-console/**", "/error"
                 ).permitAll()
 
-                .requestMatchers("/admin/**").hasRole("ADMIN")
-                
-                .requestMatchers("/payments").hasRole("ADMIN")
+                .requestMatchers("/admin/**")
+                .hasRole("ADMIN")
 
-                // Merit list management is restricted to administrators.
-                .requestMatchers("/merit-list/**").hasRole("ADMIN")
+                .requestMatchers("/payments")
+                .hasRole("ADMIN")
 
-                // Document verification is restricted to administrators.
+                .requestMatchers("/merit-list/**")
+                .hasRole("ADMIN")
+
                 .requestMatchers(
                     "/documents/verify",
                     "/documents/verify/**"
                 ).hasRole("ADMIN")
 
-                // Applicant and admin operations.
                 .requestMatchers(
                     "/applications/new",
                     "/applications/my",
@@ -66,6 +75,11 @@ public class SecurityConfig {
                     "/payments/pay/**",
                     "/dashboard/applicant"
                 ).hasAnyRole("APPLICANT", "ADMIN")
+
+                // Receipt access requires authentication.
+                // Ownership is checked in PaymentController.
+                .requestMatchers("/payments/receipt/**")
+                .hasAnyRole("APPLICANT", "ADMIN")
 
                 .anyRequest().authenticated()
             )
