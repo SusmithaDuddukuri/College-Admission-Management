@@ -4,10 +4,10 @@
 **Student Code:** DAS015278  
 **Company:** Data Alcott Systems  
 **Internship:** Free Java Full Stack Internship Online  
-**GitHub:** https://github.com/SusmithaDuddukuri/College-Admission-Management.git  
+**GitHub:** https://github.com/SusmithaDuddukuri/College-Admission-Management.git
 **Task Link:** https://www.freeinternships.in/
 **YouTube Demo:** https://youtu.be/quy9S-VXMwI
-**Live URL: https:** 
+**Live URL: https:** https://college-admission-management-gmlz.onrender.com/
 
 ## Project Overview
 
