@@ -7,4 +7,4 @@ FROM eclipse-temurin:17-jre
 WORKDIR /app
 COPY --from=build /app/target/*.jar app.jar
 EXPOSE 8080
-ENTRYPOINT ["java", "-jar", "app.jar"]
+ENTRYPOINT ["sh", "-c", "printf '%s' \"$DB_TRUSTSTORE_BASE64\" | base64 -d > /tmp/aiven-truststore.p12 && exec java -jar app.jar"]
