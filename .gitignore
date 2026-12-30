@@ -9,3 +9,8 @@ uploads/
 *.log
 .DS_Store
 application-local.properties
+
+# Production database files
+admission_db_backup.sql
+aiven-ca.pem
+aiven-truststore.p12
